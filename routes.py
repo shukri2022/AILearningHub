@@ -139,6 +139,11 @@ def debug_session():
         'cookies_enabled': True
     }
 
+@app.route('/simple_login')
+def simple_login():
+    """Simple login page without complex JavaScript"""
+    return render_template('simple_login.html')
+
 @app.route('/dashboard')
 def dashboard():
     """Student dashboard showing available lessons and progress"""
