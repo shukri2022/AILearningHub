@@ -46,7 +46,16 @@ def register():
             is_parent=is_parent,
             preferred_language=preferred_language
         )
-        user.set_password(password)
+        # Set password (generate default for students if not provided)
+        if password:
+            user.set_password(password)
+        elif not is_parent:
+            # For students, use a simple default password
+            user.set_password("student123")
+        else:
+            # Parents must provide a password
+            flash('Password is required for parent accounts')
+            return render_template('index.html')
         
         db.session.add(user)
         db.session.commit()

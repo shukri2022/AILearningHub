@@ -1,0 +1,91 @@
+📋 AI Academy for Kids – Live Testing Instructions (Web & SMS)
+
+The AI Academy for Kids app is now ready for real-world testing. Use the following step-by-step instructions to simulate the experience as a student and verify that lessons, quizzes, AI tutor, and offline features are all functioning.
+
+🖼️ Use the visual layout from the homepage screenshot to navigate:
+
+---
+
+🔹 STEP 1: Launch the App
+1. Open this URL in your browser:
+   👉 https://your-app-name.replit.app
+2. Confirm the homepage loads with the following:
+   - AI Academy Logo + Tagline
+   - 3 access options:
+     - ✅ Web App
+     - ✅ SMS Learning (Safaricom)
+     - ✅ USSD Menu
+   - Centered registration box titled **Join AI Academy**
+   - Sections like:
+     - Why Choose AI Academy?
+     - CBC Competency Areas
+
+---
+
+🔹 STEP 2: Register a Student
+1. In the **Join AI Academy** form:
+   - Select “Student / Mwanafunzi”
+   - Fill out:
+     - Full Name
+     - School Name
+     - Grade (e.g., Grade 4, Grade 6)
+     - Gender
+     - Preferred Language (English/Kiswahili)
+2. Click **Join / Jiunge**
+
+✅ Expected result:
+- You are redirected to the lesson area or dashboard
+- A student session is created (with or without password)
+
+---
+
+🔹 STEP 3: Start a CBC-Aligned Lesson
+1. Browse lessons categorized by CBC competencies:
+   - Communication & Collaboration
+   - Critical Thinking
+   - Creativity & Imagination
+2. Click on one (e.g., “What is AI?”)
+3. Read the story or concept
+4. Take the quiz
+
+✅ Check:
+- Quiz question appears (e.g., “AI stands for…”)
+- You can respond using buttons or text: A / B
+- AI gives immediate feedback:
+   - ✅ “Correct!”
+   - ❌ “Try again.”
+
+---
+
+🔹 STEP 4: Use the AI Tutor
+1. In the **chat box or “Ask Mwalimu AI” area**:
+   - Type:  
+     `What is Artificial Intelligence?`
+2. Click “Ask” or “Uliza”
+
+✅ Expected response:
+- A friendly answer in **English + Kiswahili**  
+  Example:  
+  `"AI is when computers can think like people. Kwa mfano, a robot that helps with homework. Unafikiri AI inaweza kusaidia walimu?"`
+
+---
+
+🔹 STEP 5: View Progress (Parent or Student)
+1. Navigate to the top or bottom dashboard link
+2. Review:
+   - Completed lessons
+   - Quiz scores
+   - Session time
+   - Any badges
+
+✅ Confirm:
+- Quiz attempts are saved
+- Lessons are marked as complete
+
+---
+
+🔹 STEP 6: Test SMS Learning (Twilio)
+📱 (If you set up Twilio trial + webhook)
+
+1. From your phone, text `lesson` to your Twilio number  
+2. You’ll receive:

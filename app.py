@@ -28,6 +28,14 @@ app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
 # Initialize the app with the extension
 db.init_app(app)
 
+# Add custom Jinja2 filters
+@app.template_filter('nl2br')
+def nl2br_filter(text):
+    """Convert newlines to HTML line breaks"""
+    if text is None:
+        return ''
+    return text.replace('\n', '<br>\n')
+
 with app.app_context():
     # Import models to ensure tables are created
     import models  # noqa: F401
