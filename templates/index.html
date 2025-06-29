@@ -239,6 +239,17 @@
                                         Test Account: Username "shukri", Password "password123"
                                     </small>
                                 </div>
+                                
+                                <!-- Backup Simple Login -->
+                                <div class="mt-4 p-3 bg-light rounded">
+                                    <h6>Quick Login (Backup Method)</h6>
+                                    <form method="POST" action="/login" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                        <input type="text" name="username" value="shukri" readonly class="form-control form-control-sm" style="flex: 1; min-width: 100px;">
+                                        <input type="password" name="password" value="password123" readonly class="form-control form-control-sm" style="flex: 1; min-width: 100px;">
+                                        <button type="submit" class="btn btn-success btn-sm" style="white-space: nowrap;">Login Now</button>
+                                    </form>
+                                    <small class="text-muted">If the main form isn't working, use this backup login.</small>
+                                </div>
                             </div>
                         </div>
                     </div>
