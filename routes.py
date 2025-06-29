@@ -87,9 +87,13 @@ def register():
     
     return render_template('index.html')
 
-@app.route('/login', methods=['POST'])
+@app.route('/login', methods=['GET', 'POST'])
 def login():
     """User login"""
+    if request.method == 'GET':
+        # If someone tries to access /login directly, redirect to home
+        return redirect(url_for('index'))
+    
     username = request.form.get('username')
     password = request.form.get('password')
     
@@ -101,6 +105,7 @@ def login():
     
     if user and user.check_password(password):
         session['user_id'] = user.id
+        session.permanent = True  # Make session permanent
         flash('Login successful!')
         
         if user.is_parent:
@@ -115,7 +120,18 @@ def login():
 def logout():
     """User logout"""
     session.pop('user_id', None)
+    flash('You have been logged out successfully')
     return redirect(url_for('index'))
+
+@app.route('/debug_session')
+def debug_session():
+    """Debug session information"""
+    return {
+        'session_data': dict(session),
+        'has_user_id': 'user_id' in session,
+        'user_id': session.get('user_id', 'None'),
+        'cookies_enabled': True
+    }
 
 @app.route('/dashboard')
 def dashboard():

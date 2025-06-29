@@ -161,6 +161,23 @@ function setupFormValidations() {
         });
     }
     
+    // Handle login form specifically
+    const loginForm = document.querySelector('form[action*="login"]');
+    if (loginForm) {
+        loginForm.addEventListener('submit', function(event) {
+            const username = this.querySelector('input[name="username"]').value.trim();
+            const password = this.querySelector('input[name="password"]').value;
+            
+            console.log('Login form submitted:', { username: username, hasPassword: !!password });
+            
+            if (!username || !password) {
+                event.preventDefault();
+                alert('Please enter both username and password');
+                return false;
+            }
+        });
+    }
+    
     // Bootstrap form validation
     const forms = document.querySelectorAll('.needs-validation');
     Array.from(forms).forEach(form => {
