@@ -93,10 +93,16 @@ def login():
     username = request.form.get('username')
     password = request.form.get('password')
     
+    if not username or not password:
+        flash('Please provide both username and password')
+        return redirect(url_for('index'))
+    
     user = User.query.filter_by(username=username).first()
     
     if user and user.check_password(password):
         session['user_id'] = user.id
+        flash('Login successful!')
+        
         if user.is_parent:
             return redirect(url_for('parent_dashboard'))
         else:
