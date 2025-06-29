@@ -144,6 +144,54 @@ def simple_login():
     """Simple login page without complex JavaScript"""
     return render_template('simple_login.html')
 
+@app.route('/register_child', methods=['GET', 'POST'])
+def register_child():
+    """Register a child account linked to parent"""
+    if 'user_id' not in session:
+        return redirect(url_for('index'))
+    
+    parent = User.query.get(session['user_id'])
+    if not parent or not parent.is_parent:
+        return redirect(url_for('dashboard'))
+    
+    if request.method == 'POST':
+        child_username = request.form.get('child_username')
+        child_age = request.form.get('child_age')
+        child_grade = request.form.get('child_grade')
+        child_password = request.form.get('child_password', 'student123')  # Default password
+        child_language = request.form.get('child_language', 'en')
+        
+        # Validate required fields
+        if not child_username or not child_age or not child_grade:
+            flash('Please fill in all required fields')
+            return render_template('register_child.html', parent=parent)
+        
+        # Check if username already exists
+        if User.query.filter_by(username=child_username).first():
+            flash('Username already exists. Please choose a different one.')
+            return render_template('register_child.html', parent=parent)
+        
+        # Create child account
+        child = User(
+            username=child_username,
+            age=int(child_age),
+            grade_level=child_grade,
+            is_parent=False,
+            parent_id=parent.id,
+            preferred_language=child_language,
+            phone_number=parent.phone_number,  # Inherit parent's phone
+            email=parent.email  # Inherit parent's email
+        )
+        child.set_password(child_password)
+        
+        db.session.add(child)
+        db.session.commit()
+        
+        flash(f'Student {child_username} registered successfully! Password: {child_password}')
+        return redirect(url_for('parent_dashboard'))
+    
+    return render_template('register_child.html', parent=parent)
+
 @app.route('/dashboard')
 def dashboard():
     """Student dashboard showing available lessons and progress"""
