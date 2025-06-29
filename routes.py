@@ -144,6 +144,11 @@ def simple_login():
     """Simple login page without complex JavaScript"""
     return render_template('simple_login.html')
 
+@app.route('/student_login_demo')
+def student_login_demo():
+    """Student login demonstration page"""
+    return render_template('student_login_demo.html')
+
 @app.route('/register_child', methods=['GET', 'POST'])
 def register_child():
     """Register a child account linked to parent"""
