@@ -1,6 +1,7 @@
 import os
 import json
 from openai import OpenAI
+from cbc_knowledge_base import get_relevant_context, search_knowledge_base
 
 # the newest OpenAI model is "gpt-4o" which was released May 13, 2024.
 # do not change this unless explicitly requested by the user
@@ -206,3 +207,51 @@ Generate an engaging micro-lesson that builds on previous learning.
             "learning_objectives": ["Understand basic concepts"],
             "practice_questions": ["What did you learn today?"]
         }
+
+def extract_grade_from_context(content: str) -> int:
+    """Extract grade level from lesson content or return default"""
+    import re
+    
+    # Look for grade patterns in content
+    grade_patterns = [
+        r'grade\s+(\d+)',
+        r'darasa\s+la\s+(\d+)',
+        r'class\s+(\d+)'
+    ]
+    
+    for pattern in grade_patterns:
+        match = re.search(pattern, content.lower())
+        if match:
+            try:
+                return int(match.group(1))
+            except ValueError:
+                continue
+    
+    return 4  # Default to grade 4
+
+def get_cbc_fallback_response(student_question: str, lesson_title: str, user_language: str = 'en') -> str:
+    """Get CBC-specific fallback response from knowledge base"""
+    try:
+        # Search knowledge base for relevant answers
+        relevant_entries = search_knowledge_base(student_question, limit=2)
+        
+        if relevant_entries:
+            if user_language == 'sw':
+                response = f"Swali zuri kuhusu {lesson_title}! Kutoka kwa masomo ya CBC:\n\n"
+            else:
+                response = f"Great question about {lesson_title}! From CBC curriculum:\n\n"
+            
+            for entry in relevant_entries:
+                response += f"• {entry['answer']}\n"
+            
+            if user_language == 'sw':
+                response += "\nJe, una swali lingine kuhusu somo hili?"
+            else:
+                response += "\nDo you have any other questions about this lesson?"
+            
+            return response
+            
+    except Exception as e:
+        print(f"Error getting CBC fallback: {e}")
+    
+    return None

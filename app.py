@@ -46,6 +46,24 @@ with app.app_context():
     # Import models to ensure tables are created
     import models  # noqa: F401
     db.create_all()
+    
+    # Initialize data on startup
+    try:
+        from content_manager import initialize_sample_content
+        from load_cbc_books import load_cbc_books_from_json
+        from cbc_knowledge_base import initialize_knowledge_base
+        
+        # Initialize sample content if database is empty
+        initialize_sample_content()
+        
+        # Load CBC books data
+        load_cbc_books_from_json("attached_assets/cbc_books_kenya (1)_1751224828622.json")
+        
+        # Initialize CBC knowledge base
+        initialize_knowledge_base()
+        
+    except Exception as e:
+        print(f"Warning: Could not initialize data: {e}")
 
 # Import and register routes
 from routes import *  # noqa: F401, F403

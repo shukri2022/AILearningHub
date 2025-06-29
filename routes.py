@@ -1,4 +1,4 @@
-from flask import render_template, request, redirect, url_for, session, flash, jsonify
+from flask import render_template, request, redirect, url_for, session, flash, jsonify, render_template_string
 from app import app, db
 from models import User, Lesson, Quiz, Progress, CBCStrand, SMSLog, CBCBook
 from ai_tutor import get_ai_feedback, get_lesson_explanation
@@ -472,6 +472,83 @@ def lesson_help(lesson_id):
     )
     
     return jsonify({'help': help_text})
+
+@app.route('/cbc_knowledge_test')
+def cbc_knowledge_test():
+    """Test CBC knowledge base integration"""
+    from cbc_knowledge_base import search_knowledge_base
+    from models import CBCKnowledgeBase
+    
+    # Get knowledge base count
+    total_entries = CBCKnowledgeBase.query.count()
+    
+    # Test search functionality
+    test_searches = [
+        ("mathematics", "Mathematics"),
+        ("verb", "English"),
+        ("plant", "Science"),
+        ("community", "Social Studies")
+    ]
+    
+    results = {}
+    for query, subject in test_searches:
+        search_results = search_knowledge_base(query, subject=subject, limit=3)
+        results[f"{query} ({subject})"] = search_results
+    
+    return render_template_string("""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>CBC Knowledge Base Test</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    </head>
+    <body class="bg-light">
+        <div class="container py-4">
+            <h1 class="mb-4">CBC Knowledge Base Test</h1>
+            
+            <div class="alert alert-success">
+                <strong>Total Knowledge Base Entries:</strong> {{ total_entries }}
+            </div>
+            
+            <h3>Search Test Results:</h3>
+            
+            {% for search_term, search_results in results.items() %}
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Search: {{ search_term }}</h5>
+                </div>
+                <div class="card-body">
+                    {% if search_results %}
+                        {% for result in search_results %}
+                        <div class="border-bottom pb-2 mb-2">
+                            <strong>{{ result.subject }} - Grade {{ result.grade }}</strong><br>
+                            <strong>Q:</strong> {{ result.question }}<br>
+                            <strong>A:</strong> {{ result.answer }}<br>
+                            <small class="text-muted">Source: {{ result.source }}</small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No results found</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            
+            <div class="alert alert-info mt-4">
+                <h5>How Mwalimu AI Uses This Knowledge:</h5>
+                <ul>
+                    <li>Provides curriculum-specific fallback responses when OpenAI is unavailable</li>
+                    <li>Enriches AI responses with authentic CBC context</li>
+                    <li>Ensures accuracy for grade-specific content</li>
+                    <li>Supports both English and Kiswahili educational content</li>
+                </ul>
+            </div>
+            
+            <a href="/menu" class="btn btn-primary">Back to Menu</a>
+        </div>
+    </body>
+    </html>
+    """, total_entries=total_entries, results=results)
 
 # Error handlers
 @app.errorhandler(404)

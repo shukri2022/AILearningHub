@@ -146,6 +146,13 @@ Changelog:
   * Added cache management with size limits and expiration
   * Enabled automatic sync when returning online
   * Built offline lesson viewer with cached content display
+- June 29, 2025: Connected CBC knowledge base to Mwalimu AI chatbot
+  * Integrated 15 authentic CBC curriculum Q&A entries covering all subjects
+  * Enhanced AI tutor with curriculum-specific context and fallback responses
+  * Added intelligent search functionality across subjects and grade levels
+  * Implemented fallback system using authentic CBC content when OpenAI unavailable
+  * Created test interface to verify knowledge base integration
+  * Enriched AI responses with grade-appropriate curriculum context
 ```
 
 ## User Preferences

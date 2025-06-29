@@ -103,3 +103,15 @@ class CBCBook(db.Model):
     
     def __repr__(self):
         return f'<CBCBook {self.title} - Grade {self.grade}>'
+
+class CBCKnowledgeBase(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    subject = db.Column(db.String(100), nullable=False)
+    grade = db.Column(db.Integer, nullable=False)
+    question = db.Column(db.Text, nullable=False)
+    answer = db.Column(db.Text, nullable=False)
+    source = db.Column(db.String(200), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f'<CBCKnowledgeBase {self.subject} Grade {self.grade}>'

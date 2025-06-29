@@ -1,0 +1,107 @@
+[
+  {
+    "subject": "Mathematics",
+    "grade": 4,
+    "question": "What is 5 + 3?",
+    "answer": "5 + 3 equals 8.",
+    "source": "Mathematics - Grade 4"
+  },
+  {
+    "subject": "Mathematics",
+    "grade": 5,
+    "question": "What is the place value of 4 in 345?",
+    "answer": "The place value of 4 is tens (40).",
+    "source": "Mathematics - Grade 5"
+  },
+  {
+    "subject": "English",
+    "grade": 4,
+    "question": "Give the plural of 'child'.",
+    "answer": "The plural of 'child' is 'children'.",
+    "source": "English - Grade 4"
+  },
+  {
+    "subject": "English",
+    "grade": 6,
+    "question": "What is a verb?",
+    "answer": "A verb is a word that shows action.",
+    "source": "English - Grade 6"
+  },
+  {
+    "subject": "Science & Technology",
+    "grade": 5,
+    "question": "What are the three states of matter?",
+    "answer": "Solid, liquid, and gas.",
+    "source": "Science & Technology - Grade 5"
+  },
+  {
+    "subject": "Science & Technology",
+    "grade": 6,
+    "question": "What is the function of roots in a plant?",
+    "answer": "Roots absorb water and nutrients and anchor the plant.",
+    "source": "Science & Technology - Grade 6"
+  },
+  {
+    "subject": "Social Studies",
+    "grade": 5,
+    "question": "What is a community?",
+    "answer": "A community is a group of people living in the same area.",
+    "source": "Social Studies - Grade 5"
+  },
+  {
+    "subject": "Social Studies",
+    "grade": 6,
+    "question": "Name one responsibility of a Kenyan citizen.",
+    "answer": "Obeying the law is a responsibility of every Kenyan citizen.",
+    "source": "Social Studies - Grade 6"
+  },
+  {
+    "subject": "Kiswahili",
+    "grade": 4,
+    "question": "Toa wingi wa neno 'mtoto'.",
+    "answer": "Wingi wa 'mtoto' ni 'watoto'.",
+    "source": "Kiswahili - Darasa la 4"
+  },
+  {
+    "subject": "Kiswahili",
+    "grade": 6,
+    "question": "Fasiri neno 'shujaa'.",
+    "answer": "'Shujaa' maana yake ni mtu jasiri.",
+    "source": "Kiswahili - Darasa la 6"
+  },
+  {
+    "subject": "CRE",
+    "grade": 4,
+    "question": "Who was the mother of Jesus?",
+    "answer": "Mary was the mother of Jesus.",
+    "source": "Christian Religious Education - Grade 4"
+  },
+  {
+    "subject": "CRE",
+    "grade": 6,
+    "question": "Why should we forgive others?",
+    "answer": "Because God forgives us and wants us to live in peace.",
+    "source": "Christian Religious Education - Grade 6"
+  },
+  {
+    "subject": "Home Science",
+    "grade": 5,
+    "question": "Why should we wash our hands before eating?",
+    "answer": "To prevent the spread of germs and diseases.",
+    "source": "Home Science - Grade 5"
+  },
+  {
+    "subject": "Agriculture",
+    "grade": 6,
+    "question": "Name two types of crops.",
+    "answer": "Food crops and cash crops.",
+    "source": "Agriculture - Grade 6"
+  },
+  {
+    "subject": "Creative Arts",
+    "grade": 4,
+    "question": "Name one primary color.",
+    "answer": "Red is a primary color.",
+    "source": "Creative Arts - Grade 4"
+  }
+]
