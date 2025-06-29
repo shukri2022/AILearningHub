@@ -364,12 +364,19 @@ def parent_dashboard():
             .group_by(CBCStrand.name).all()
         
         children_progress[child.id] = {
-            'child': child,
+            'child': {
+                'id': child.id,
+                'username': child.username,
+                'age': child.age,
+                'grade_level': child.grade_level,
+                'preferred_language': child.preferred_language,
+                'created_at': child.created_at.isoformat() if child.created_at else None
+            },
             'lessons_completed': lessons_completed,
             'lessons_mastered': lessons_mastered,
             'avg_score': avg_score,
-            'strands_progress': strands_progress,
-            'recent_progress': progress_records[-5:] if progress_records else []
+            'strands_progress': [(strand[0], float(strand[1]) if strand[1] else 0) for strand in strands_progress],
+            'recent_progress': []  # Simplified for JSON serialization
         }
     
     return render_template('parent_dashboard.html', 
