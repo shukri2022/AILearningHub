@@ -36,16 +36,33 @@ def register():
             flash('Username already exists')
             return render_template('index.html')
         
-        # Create new user
-        user = User(
-            username=username,
-            phone_number=phone_number,
-            email=email,
-            age=int(age) if age else None,
-            grade_level=grade_level,
-            is_parent=is_parent,
-            preferred_language=preferred_language
-        )
+        # Handle parent vs student registration
+        if is_parent:
+            # For parents, age and grade_level are optional
+            user = User(
+                username=username,
+                phone_number=phone_number,
+                email=email,
+                age=int(age) if age else None,
+                grade_level=None,  # Parents don't have a grade level
+                is_parent=is_parent,
+                preferred_language=preferred_language
+            )
+        else:
+            # For students, ensure grade_level is provided
+            if not grade_level:
+                flash('Grade level is required for student registration')
+                return render_template('index.html')
+            
+            user = User(
+                username=username,
+                phone_number=phone_number,
+                email=email,
+                age=int(age) if age else None,
+                grade_level=grade_level,
+                is_parent=is_parent,
+                preferred_language=preferred_language
+            )
         # Set password (generate default for students if not provided)
         if password:
             user.set_password(password)

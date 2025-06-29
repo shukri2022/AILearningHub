@@ -139,6 +139,28 @@ function initializeUIComponents() {
  * Setup form validations
  */
 function setupFormValidations() {
+    // Handle parent registration form validation
+    const parentCheckbox = document.getElementById('is_parent');
+    const ageField = document.getElementById('age');
+    const gradeField = document.getElementById('grade_level');
+    
+    if (parentCheckbox && ageField && gradeField) {
+        parentCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                // Remove required validation for age and grade when registering as parent
+                ageField.removeAttribute('required');
+                gradeField.removeAttribute('required');
+                ageField.parentElement.style.opacity = '0.5';
+                gradeField.parentElement.style.opacity = '0.5';
+            } else {
+                // Add required validation back for student registration
+                gradeField.setAttribute('required', 'required');
+                ageField.parentElement.style.opacity = '1';
+                gradeField.parentElement.style.opacity = '1';
+            }
+        });
+    }
+    
     // Bootstrap form validation
     const forms = document.querySelectorAll('.needs-validation');
     Array.from(forms).forEach(form => {
