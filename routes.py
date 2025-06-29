@@ -179,8 +179,8 @@ def register_child():
             is_parent=False,
             parent_id=parent.id,
             preferred_language=child_language,
-            phone_number=parent.phone_number,  # Inherit parent's phone
-            email=parent.email  # Inherit parent's email
+            phone_number=None,  # Children don't need unique phone numbers
+            email=None  # Children don't need unique emails
         )
         child.set_password(child_password)
         
