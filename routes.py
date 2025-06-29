@@ -31,6 +31,12 @@ def register():
         is_parent = request.form.get('is_parent') == 'on'
         preferred_language = request.form.get('preferred_language', 'en')
         
+        print(f"Registration attempt: username={username}, phone={phone_number}, is_parent={is_parent}")
+        
+        if not username or not password:
+            flash('Username and password are required')
+            return render_template('index.html')
+        
         # Check if user already exists
         if User.query.filter_by(username=username).first():
             flash('Username already exists')
