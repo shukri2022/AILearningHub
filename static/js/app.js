@@ -161,51 +161,11 @@ function setupFormValidations() {
         });
     }
     
-    // Handle login form specifically - with enhanced debugging
+    // Simple login form handling without interference
     const loginForm = document.querySelector('form[action*="login"]');
     console.log('Login form found:', !!loginForm);
     
-    if (loginForm) {
-        // Add click handler to login button
-        const loginBtn = loginForm.querySelector('button[type="submit"]');
-        if (loginBtn) {
-            loginBtn.addEventListener('click', function(e) {
-                console.log('Login button clicked');
-                const form = this.closest('form');
-                const username = form.querySelector('input[name="username"]').value.trim();
-                const password = form.querySelector('input[name="password"]').value;
-                
-                console.log('Login attempt:', { username, hasPassword: !!password });
-                
-                if (!username || !password) {
-                    e.preventDefault();
-                    alert('Please enter both username and password');
-                    return false;
-                }
-            });
-        }
-        
-        loginForm.addEventListener('submit', function(event) {
-            console.log('Form submit event triggered');
-            const username = this.querySelector('input[name="username"]').value.trim();
-            const password = this.querySelector('input[name="password"]').value;
-            
-            console.log('Login form submitted:', { username: username, hasPassword: !!password });
-            
-            if (!username || !password) {
-                event.preventDefault();
-                alert('Please enter both username and password');
-                return false;
-            }
-            
-            // Show loading state
-            const submitBtn = this.querySelector('button[type="submit"]');
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
-            }
-        });
-    }
+    // Let forms submit naturally without JavaScript interference
     
     // Highlight login tab when registration is successful
     const registerForm = document.querySelector('form[action*="register"]');
