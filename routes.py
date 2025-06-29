@@ -1,6 +1,6 @@
 from flask import render_template, request, redirect, url_for, session, flash, jsonify
 from app import app, db
-from models import User, Lesson, Quiz, Progress, CBCStrand, SMSLog
+from models import User, Lesson, Quiz, Progress, CBCStrand, SMSLog, CBCBook
 from ai_tutor import get_ai_feedback, get_lesson_explanation
 from sms_handler import handle_sms_request, handle_ussd_request
 from content_manager import get_lessons_by_grade, get_quiz_by_lesson
@@ -210,6 +210,16 @@ def dashboard():
     # Get lessons for user's grade level
     lessons = get_lessons_by_grade(user.grade_level)
     
+    # Get CBC books for student's grade level
+    grade_number = None
+    if user.grade_level:
+        # Extract grade number from grade_level string (e.g., "Grade 4" -> 4)
+        grade_parts = user.grade_level.split()
+        if len(grade_parts) >= 2 and grade_parts[1].isdigit():
+            grade_number = int(grade_parts[1])
+    
+    cbc_books = CBCBook.query.filter_by(grade=grade_number).order_by(CBCBook.subject, CBCBook.title).all() if grade_number else []
+    
     # Convert lessons to JSON-serializable format
     lessons_json = []
     for lesson in lessons:
@@ -238,6 +248,7 @@ def dashboard():
     return render_template('dashboard_simple.html', 
                          user=user, 
                          lessons=lessons, 
+                         cbc_books=cbc_books,
                          progress_dict=progress_dict,
                          strands_progress=strands_progress)
 

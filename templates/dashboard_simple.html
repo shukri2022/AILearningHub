@@ -99,5 +99,75 @@
         </div>
     </div>
     {% endif %}
+
+    <!-- CBC Books Section -->
+    {% if cbc_books %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <h4 class="mb-3">
+                {% if user.preferred_language == 'sw' %}
+                    📚 Vitabu vya CBC - {{ user.grade_level }}
+                {% else %}
+                    📚 CBC Books - {{ user.grade_level }}
+                {% endif %}
+            </h4>
+            <p class="text-muted mb-4">
+                {% if user.preferred_language == 'sw' %}
+                    Vitabu vya rasmi vya mtaala wa CBC vinavyotumika katika darasa lako
+                {% else %}
+                    Official CBC curriculum books approved for your grade level
+                {% endif %}
+            </p>
+            
+            <div class="row">
+                {% for book in cbc_books %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start mb-2">
+                                <div class="badge bg-primary me-2">{{ book.subject }}</div>
+                                <div class="badge bg-success">{{ book.approved_by }}</div>
+                            </div>
+                            <h6 class="card-title">{{ book.title }}</h6>
+                            <p class="card-text text-muted small">
+                                <strong>
+                                    {% if user.preferred_language == 'sw' %}
+                                        Mchapishaji:
+                                    {% else %}
+                                        Publisher:
+                                    {% endif %}
+                                </strong> {{ book.publisher }}<br>
+                                <strong>
+                                    {% if user.preferred_language == 'sw' %}
+                                        Toleo:
+                                    {% else %}
+                                        Edition:
+                                    {% endif %}
+                                </strong> {{ book.edition }}
+                            </p>
+                            <a href="{{ book.link }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                {% if user.preferred_language == 'sw' %}
+                                    📖 Angalia Kitabu
+                                {% else %}
+                                    📖 View Book
+                                {% endif %}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="alert alert-info mt-4">
+                <i class="fas fa-info-circle"></i>
+                {% if user.preferred_language == 'sw' %}
+                    <strong>Onyo:</strong> Vitabu hivi ni vya rasmi vya KICD na vinahitajika katika darasa lako. Unaweza kuvisoma kwenye maktaba ya shule yako ama kununua.
+                {% else %}
+                    <strong>Note:</strong> These books are officially approved by KICD and required for your grade. You can access them in your school library or purchase them.
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

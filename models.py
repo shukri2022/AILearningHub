@@ -86,3 +86,20 @@ class SMSLog(db.Model):
     response = db.Column(db.Text)
     session_id = db.Column(db.String(100))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+class CBCBook(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    book_id = db.Column(db.Integer, unique=True, nullable=False)  # Original ID from dataset
+    title = db.Column(db.String(200), nullable=False)
+    subject = db.Column(db.String(100), nullable=False)
+    grade = db.Column(db.Integer, nullable=False)
+    author = db.Column(db.String(200), nullable=False)
+    publisher = db.Column(db.String(200), nullable=False)  # Extracted from author field
+    link = db.Column(db.String(500), nullable=False)
+    approved_by = db.Column(db.String(50), default='KICD')
+    edition = db.Column(db.String(20), nullable=False)
+    thumbnail = db.Column(db.String(500))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def __repr__(self):
+        return f'<CBCBook {self.title} - Grade {self.grade}>'
