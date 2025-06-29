@@ -1,0 +1,47 @@
+Act as a world-class software engineer.
+
+I want you to help me build an “AI Academy for Kids” web and SMS/USSD app using Replit.
+
+**Context:**
+Safaricom’s 7-year partnership with Eneza Education via the Shupavu 291 SMS platform gathered millions of questions, quiz logs, and usage patterns from Kenyan learners, mostly on feature phones. These insights now inform the design of a next-gen digital learning solution aligned with Kenya’s Competency-Based Curriculum (CBC).
+
+**Platform Goals:**
+- Teach CBC-aligned micro-lessons
+- Work on both smartphones and feature phones (via USSD/SMS)
+- Include an AI tutor (OpenAI-powered) for instant, safe, bilingual feedback (English + Kiswahili)
+- Track learner competency with a backend progress dashboard
+- Be usable offline via PWA and support low-bandwidth settings
+
+**Here’s what I want from you:**
+1. Create a full, working project scaffold in Replit.
+2. Use Python + Flask on the backend with LangChain and OpenAI.
+3. Use HTML/CSS/JS for the frontend and make it a PWA with service workers.
+4. Add an endpoint to handle USSD/SMS fallback using Twilio.
+5. Include CBC sample content (markdown lessons and quizzes).
+6. Track user progress in a Postgres database.
+7. Let parents see a dashboard showing progress per CBC strand.
+8. Add smart caching (service worker) and offline support.
+9. Include a `.env`, `Procfile`, and Replit deployment instructions.
+10. Follow this product logic:
+    - **Adaptive micro-lessons:** story → drill → AI feedback
+    - **Dual delivery:** Web + SMS fallback
+    - **Safe AI tutor:** GPT prompt tuned to 10-year-olds using simple Kiswahili+English
+    - **CBC-aligned tracker:** show evidence of growth in each strand (communication, digital literacy, collaboration, etc.)
+    - **Privacy by design:** keep messages secure and let parents download/delete records
+
+**Extra context from Shupavu data:**
+- 64% of learners were girls on their moms' phones → design with inclusive UX
+- Usage peaks 6–9pm → optimize push logic for this window
+- Feature phones still dominate rural access → offline-first by default
+- Common trouble spots: algebra, Kiswahili grammar, Grade 6 science → preload AI hints here
+
+Now please:
+- Give me the **exact shell script** I can paste into Replit to scaffold the folders and files
+- Add example code for each main file
+- Point out where I should paste in secrets (API keys, DB URL, etc.)
+- Make sure the app can be tested in Replit and deployed via “Static + Python Web Server”
+- Assume I want this to go live in Kenya as a free tool to support CBC
+
+Make it production-capable but simple enough to build on. Use clean folder structure. Don’t skip any steps. Output everything in **ready-to-copy blocks**.
+
+When ready, begin.
