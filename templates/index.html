@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to AI Academy - CBC Learning for Kids{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-primary text-white">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    <i class="fas fa-rocket"></i>
+                    AI Academy for Kids
+                </h1>
+                <p class="lead mb-4">
+                    Kujifunza CBC kwa mtoto wako - Learn CBC curriculum with AI-powered tutoring 
+                    that works on any device, even feature phones!
+                </p>
+                <div class="hero-features">
+                    <div class="feature-item mb-2">
+                        <i class="fas fa-mobile-alt text-warning"></i>
+                        Works on smartphones & feature phones
+                    </div>
+                    <div class="feature-item mb-2">
+                        <i class="fas fa-language text-warning"></i>
+                        English & Kiswahili support
+                    </div>
+                    <div class="feature-item mb-2">
+                        <i class="fas fa-brain text-warning"></i>
+                        AI tutor - Mwalimu AI
+                    </div>
+                    <div class="feature-item mb-2">
+                        <i class="fas fa-chart-line text-warning"></i>
+                        CBC progress tracking
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hero-image">
+                    <i class="fas fa-graduation-cap" style="font-size: 8rem; opacity: 0.7;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Access Section -->
+<section class="quick-access py-5 bg-light">
+    <div class="container">
+        <div class="row text-center mb-4">
+            <div class="col-12">
+                <h2 class="fw-bold">Start Learning Now / Anza Kujifunza Sasa</h2>
+                <p class="text-muted">Choose your preferred way to access AI Academy</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm access-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-desktop fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Web App</h5>
+                        <p class="card-text">Full featured learning experience with interactive lessons and AI tutor</p>
+                        <a href="#registration-form" class="btn btn-primary">Get Started</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm access-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-sms fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">SMS Learning</h5>
+                        <p class="card-text">Learn via SMS on any phone. Send <strong>REGISTER</strong> to get started</p>
+                        <div class="sms-demo">
+                            <small class="text-muted">Text: REGISTER John 5 EN</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm access-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-phone fa-3x text-warning mb-3"></i>
+                        <h5 class="card-title">USSD Menu</h5>
+                        <p class="card-text">Interactive menu system accessible on all phones</p>
+                        <div class="ussd-demo">
+                            <strong>*291#</strong>
+                            <br>
+                            <small class="text-muted">Dial for menu</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Registration/Login Section -->
+<section class="auth-section py-5" id="registration-form">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white text-center">
+                        <h3><i class="fas fa-user-plus"></i> Join AI Academy</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Login/Register Tabs -->
+                        <ul class="nav nav-tabs" id="authTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="register-tab" data-bs-toggle="tab" data-bs-target="#register" type="button" role="tab">
+                                    Register / Jisajili
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button" role="tab">
+                                    Login / Ingia
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content" id="authTabContent">
+                            <!-- Registration Form -->
+                            <div class="tab-pane fade show active" id="register" role="tabpanel">
+                                <form method="POST" action="{{ url_for('register') }}" class="mt-4">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="username" class="form-label">
+                                                <i class="fas fa-user"></i> Username / Jina la mtumiaji
+                                            </label>
+                                            <input type="text" class="form-control" id="username" name="username" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="phone_number" class="form-label">
+                                                <i class="fas fa-phone"></i> Phone Number / Nambari ya simu
+                                            </label>
+                                            <input type="tel" class="form-control" id="phone_number" name="phone_number" placeholder="+254...">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="email" class="form-label">
+                                                <i class="fas fa-envelope"></i> Email (Optional)
+                                            </label>
+                                            <input type="email" class="form-control" id="email" name="email">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="password" class="form-label">
+                                                <i class="fas fa-lock"></i> Password / Nywila
+                                            </label>
+                                            <input type="password" class="form-control" id="password" name="password" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label for="age" class="form-label">
+                                                <i class="fas fa-birthday-cake"></i> Age / Umri
+                                            </label>
+                                            <input type="number" class="form-control" id="age" name="age" min="5" max="18">
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="grade_level" class="form-label">
+                                                <i class="fas fa-school"></i> Grade / Darasa
+                                            </label>
+                                            <select class="form-select" id="grade_level" name="grade_level" required>
+                                                <option value="">Select Grade</option>
+                                                <option value="Grade 1">Grade 1</option>
+                                                <option value="Grade 2">Grade 2</option>
+                                                <option value="Grade 3">Grade 3</option>
+                                                <option value="Grade 4">Grade 4</option>
+                                                <option value="Grade 5">Grade 5</option>
+                                                <option value="Grade 6">Grade 6</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="preferred_language" class="form-label">
+                                                <i class="fas fa-language"></i> Language / Lugha
+                                            </label>
+                                            <select class="form-select" id="preferred_language" name="preferred_language">
+                                                <option value="en">English</option>
+                                                <option value="sw">Kiswahili</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="is_parent" name="is_parent">
+                                            <label class="form-check-label" for="is_parent">
+                                                I am registering as a parent / Ninajisajili kama mzazi
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-success btn-lg">
+                                            <i class="fas fa-user-plus"></i> Register / Jisajili
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <!-- Login Form -->
+                            <div class="tab-pane fade" id="login" role="tabpanel">
+                                <form method="POST" action="{{ url_for('login') }}" class="mt-4">
+                                    <div class="mb-3">
+                                        <label for="login_username" class="form-label">
+                                            <i class="fas fa-user"></i> Username / Jina la mtumiaji
+                                        </label>
+                                        <input type="text" class="form-control" id="login_username" name="username" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="login_password" class="form-label">
+                                            <i class="fas fa-lock"></i> Password / Nywila
+                                        </label>
+                                        <input type="password" class="form-control" id="login_password" name="password" required>
+                                    </div>
+                                    
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary btn-lg">
+                                            <i class="fas fa-sign-in-alt"></i> Login / Ingia
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Why Choose AI Academy?</h2>
+            <p class="text-muted">Kwa nini uchague AI Academy?</p>
+        </div>
+        <div class="row">
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-book-open fa-3x text-primary"></i>
+                    </div>
+                    <h5>CBC Aligned</h5>
+                    <p class="text-muted">All content follows Kenya's Competency-Based Curriculum standards</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-robot fa-3x text-success"></i>
+                    </div>
+                    <h5>AI Tutor</h5>
+                    <p class="text-muted">Mwalimu AI provides personalized feedback and support</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-wifi fa-3x text-warning"></i>
+                    </div>
+                    <h5>Works Offline</h5>
+                    <p class="text-muted">Learn even without internet connection</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-chart-bar fa-3x text-info"></i>
+                    </div>
+                    <h5>Progress Tracking</h5>
+                    <p class="text-muted">Parents can monitor their children's learning progress</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CBC Strands Preview -->
+<section class="cbc-preview py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">CBC Competency Areas</h2>
+            <p class="text-muted">Maeneo ya Uwezo wa CBC</p>
+        </div>
+        <div class="row">
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="cbc-strand-card">
+                    <i class="fas fa-comments fa-2x text-primary mb-3"></i>
+                    <h6>Communication & Collaboration</h6>
+                    <p class="small">Mawasiliano na Ushirikiano</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="cbc-strand-card">
+                    <i class="fas fa-lightbulb fa-2x text-warning mb-3"></i>
+                    <h6>Critical Thinking</h6>
+                    <p class="small">Kufikiri kwa Makini</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="cbc-strand-card">
+                    <i class="fas fa-paint-brush fa-2x text-success mb-3"></i>
+                    <h6>Creativity & Imagination</h6>
+                    <p class="small">Ubunifu na Mawazo</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="cbc-strand-card">
+                    <i class="fas fa-users fa-2x text-info mb-3"></i>
+                    <h6>Citizenship</h6>
+                    <p class="small">Uraia</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="cbc-strand-card">
+                    <i class="fas fa-laptop fa-2x text-danger mb-3"></i>
+                    <h6>Digital Literacy</h6>
+                    <p class="small">Ujuzi wa Kidijitali</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="cbc-strand-card">
+                    <i class="fas fa-graduation-cap fa-2x text-secondary mb-3"></i>
+                    <h6>Learning to Learn</h6>
+                    <p class="small">Kujifunza Jinsi ya Kujifunza</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Register service worker for PWA
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/static/js/service-worker.js')
+        .then(function(registration) {
+            console.log('Service Worker registered successfully');
+        })
+        .catch(function(error) {
+            console.log('Service Worker registration failed');
+        });
+}
+
+// Smooth scrolling for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+            behavior: 'smooth'
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,454 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AI Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="welcome-card bg-gradient-primary text-white p-4 rounded">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="mb-2">
+                            {% if user.preferred_language == 'sw' %}
+                                Karibu {{ user.username }}! 🎓
+                            {% else %}
+                                Welcome {{ user.username }}! 🎓
+                            {% endif %}
+                        </h2>
+                        <p class="mb-0">
+                            {% if user.preferred_language == 'sw' %}
+                                Tayari kujifunza leo? Chagua somo hapa chini kuanza safari yako ya kujifunza!
+                            {% else %}
+                                Ready to learn today? Choose a lesson below to start your learning journey!
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="student-avatar">
+                            <i class="fas fa-user-graduate fa-4x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="row mb-4">
+        {% set completed_count = progress_dict.values() | selectattr('status', 'equalto', 'completed') | list | length %}
+        {% set mastered_count = progress_dict.values() | selectattr('status', 'equalto', 'mastered') | list | length %}
+        {% set total_score = progress_dict.values() | map(attribute='score') | select | sum %}
+        {% set avg_score = (total_score / progress_dict.values() | list | length) if progress_dict else 0 %}
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card bg-success text-white">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ completed_count + mastered_count }}</h3>
+                    <p>{% if user.preferred_language == 'sw' %}Masomo Yaliyokamilika{% else %}Lessons Completed{% endif %}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card bg-warning text-white">
+                <div class="stat-icon">
+                    <i class="fas fa-medal"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ mastered_count }}</h3>
+                    <p>{% if user.preferred_language == 'sw' %}Masomo Yaliyoshindwa{% else %}Lessons Mastered{% endif %}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card bg-info text-white">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ "%.0f"|format(avg_score) }}%</h3>
+                    <p>{% if user.preferred_language == 'sw' %}Wastani wa Alama{% else %}Average Score{% endif %}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card bg-primary text-white">
+                <div class="stat-icon">
+                    <i class="fas fa-school"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ user.grade_level.replace('Grade ', '') }}</h3>
+                    <p>{% if user.preferred_language == 'sw' %}Darasa{% else %}Grade Level{% endif %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Available Lessons -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-book-open"></i>
+                        {% if user.preferred_language == 'sw' %}
+                            Masomo Yaliyopatikana
+                        {% else %}
+                            Available Lessons
+                        {% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if lessons %}
+                        <div class="lessons-grid">
+                            {% for lesson in lessons %}
+                                {% set user_progress = progress_dict.get(lesson.id) %}
+                                <div class="lesson-card mb-3">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-1 text-center">
+                                            {% if user_progress and user_progress.status == 'mastered' %}
+                                                <i class="fas fa-medal fa-2x text-warning"></i>
+                                            {% elif user_progress and user_progress.status == 'completed' %}
+                                                <i class="fas fa-check-circle fa-2x text-success"></i>
+                                            {% elif user_progress and user_progress.status == 'started' %}
+                                                <i class="fas fa-play-circle fa-2x text-primary"></i>
+                                            {% else %}
+                                                <i class="fas fa-circle fa-2x text-muted"></i>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <div class="col-md-7">
+                                            <h5 class="lesson-title mb-1">
+                                                {% if user.preferred_language == 'sw' and lesson.title_sw %}
+                                                    {{ lesson.title_sw }}
+                                                {% else %}
+                                                    {{ lesson.title }}
+                                                {% endif %}
+                                            </h5>
+                                            <p class="lesson-meta mb-1">
+                                                <span class="badge bg-secondary">{{ lesson.cbc_strand }}</span>
+                                                <span class="badge bg-info">
+                                                    <i class="fas fa-clock"></i> {{ lesson.estimated_duration }}min
+                                                </span>
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-signal"></i> Level {{ lesson.difficulty_level }}
+                                                </span>
+                                            </p>
+                                            {% if user_progress and user_progress.score %}
+                                            <small class="text-muted">
+                                                {% if user.preferred_language == 'sw' %}
+                                                    Alama ya mwisho: {{ "%.1f"|format(user_progress.score) }}%
+                                                {% else %}
+                                                    Last Score: {{ "%.1f"|format(user_progress.score) }}%
+                                                {% endif %}
+                                            </small>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <div class="col-md-4 text-end">
+                                            <div class="lesson-actions">
+                                                {% if user_progress and user_progress.status in ['completed', 'mastered'] %}
+                                                    <a href="{{ url_for('lesson', lesson_id=lesson.id) }}" class="btn btn-outline-primary btn-sm">
+                                                        <i class="fas fa-eye"></i>
+                                                        {% if user.preferred_language == 'sw' %}Angalia{% else %}Review{% endif %}
+                                                    </a>
+                                                    <a href="{{ url_for('quiz', lesson_id=lesson.id) }}" class="btn btn-outline-success btn-sm">
+                                                        <i class="fas fa-redo"></i>
+                                                        {% if user.preferred_language == 'sw' %}Rudia{% else %}Retake{% endif %}
+                                                    </a>
+                                                {% else %}
+                                                    <a href="{{ url_for('lesson', lesson_id=lesson.id) }}" class="btn btn-primary btn-sm">
+                                                        <i class="fas fa-play"></i>
+                                                        {% if user.preferred_language == 'sw' %}Anza{% else %}Start{% endif %}
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Progress Bar -->
+                                    {% if user_progress %}
+                                    <div class="lesson-progress mt-2">
+                                        <div class="progress" style="height: 4px;">
+                                            {% if user_progress.status == 'mastered' %}
+                                                <div class="progress-bar bg-warning" style="width: 100%"></div>
+                                            {% elif user_progress.status == 'completed' %}
+                                                <div class="progress-bar bg-success" style="width: 100%"></div>
+                                            {% elif user_progress.status == 'started' %}
+                                                <div class="progress-bar bg-primary" style="width: 50%"></div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">
+                                {% if user.preferred_language == 'sw' %}
+                                    Hakuna masomo yaliyopatikana kwa darasa lako
+                                {% else %}
+                                    No lessons available for your grade level
+                                {% endif %}
+                            </h5>
+                            <p class="text-muted">
+                                {% if user.preferred_language == 'sw' %}
+                                    Tafadhali wasiliana na msimamizi wako
+                                {% else %}
+                                    Please contact your administrator
+                                {% endif %}
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- CBC Progress -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-target"></i>
+                        {% if user.preferred_language == 'sw' %}
+                            Maendeleo ya CBC
+                        {% else %}
+                            CBC Progress
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if strands_progress %}
+                        {% for strand_name, avg_score in strands_progress %}
+                        <div class="strand-progress mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <small class="fw-bold">{{ strand_name }}</small>
+                                <small class="text-muted">{{ "%.0f"|format(avg_score or 0) }}%</small>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar 
+                                    {% if avg_score >= 90 %}bg-success
+                                    {% elif avg_score >= 70 %}bg-primary
+                                    {% elif avg_score >= 50 %}bg-warning
+                                    {% else %}bg-danger
+                                    {% endif %}" 
+                                    style="width: {{ avg_score or 0 }}%">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-chart-pie fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">
+                                {% if user.preferred_language == 'sw' %}
+                                    Anza masomo kupata maendeleo
+                                {% else %}
+                                    Start lessons to see progress
+                                {% endif %}
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt"></i>
+                        {% if user.preferred_language == 'sw' %}
+                            Vitendo vya Haraka
+                        {% else %}
+                            Quick Actions
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary btn-sm" onclick="askMwalimu()">
+                            <i class="fas fa-robot"></i>
+                            {% if user.preferred_language == 'sw' %}
+                                Uliza Mwalimu AI
+                            {% else %}
+                                Ask Mwalimu AI
+                            {% endif %}
+                        </button>
+                        
+                        <button class="btn btn-outline-success btn-sm" onclick="downloadOfflineContent()">
+                            <i class="fas fa-download"></i>
+                            {% if user.preferred_language == 'sw' %}
+                                Pakua kwa Matumizi Nje ya Mtandao
+                            {% else %}
+                                Download for Offline
+                            {% endif %}
+                        </button>
+                        
+                        <a href="#" class="btn btn-outline-warning btn-sm">
+                            <i class="fas fa-sms"></i>
+                            {% if user.preferred_language == 'sw' %}
+                                Jifunze kwa SMS
+                            {% else %}
+                                Learn via SMS
+                            {% endif %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Access -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-mobile-alt"></i>
+                        {% if user.preferred_language == 'sw' %}
+                            Ufikiaji wa Simu
+                        {% else %}
+                            Mobile Access
+                        {% endif %}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-2">
+                        {% if user.preferred_language == 'sw' %}
+                            Jifunze popote ulipo:
+                        {% else %}
+                            Learn anywhere:
+                        {% endif %}
+                    </p>
+                    <div class="mobile-options">
+                        <div class="mb-2">
+                            <strong>SMS:</strong> 
+                            <code>LESSON</code>
+                        </div>
+                        <div class="mb-2">
+                            <strong>USSD:</strong> 
+                            <code>*291#</code>
+                        </div>
+                        <small class="text-muted">
+                            {% if user.preferred_language == 'sw' %}
+                                Haufanyi kwa simu zote
+                            {% else %}
+                                Works on all phones
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mwalimu AI Modal -->
+<div class="modal fade" id="mwalimuModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-robot"></i> Mwalimu AI
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="ai-question" class="form-label">
+                        {% if user.preferred_language == 'sw' %}
+                            Uliza swali lolote kuhusu masomo yako:
+                        {% else %}
+                            Ask any question about your lessons:
+                        {% endif %}
+                    </label>
+                    <textarea class="form-control" id="ai-question" rows="3" 
+                              placeholder="{% if user.preferred_language == 'sw' %}Ongeza swali lako hapa...{% else %}Type your question here...{% endif %}"></textarea>
+                </div>
+                <div id="ai-response" style="display: none;">
+                    <div class="alert alert-info">
+                        <strong>Mwalimu AI:</strong>
+                        <div id="ai-answer"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    {% if user.preferred_language == 'sw' %}Funga{% else %}Close{% endif %}
+                </button>
+                <button type="button" class="btn btn-primary" onclick="submitAIQuestion()">
+                    <i class="fas fa-paper-plane"></i>
+                    {% if user.preferred_language == 'sw' %}Uliza{% else %}Ask{% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function askMwalimu() {
+    const modal = new bootstrap.Modal(document.getElementById('mwalimuModal'));
+    modal.show();
+}
+
+function submitAIQuestion() {
+    const question = document.getElementById('ai-question').value.trim();
+    if (!question) {
+        alert('{% if user.preferred_language == "sw" %}Tafadhali andika swali{% else %}Please enter a question{% endif %}');
+        return;
+    }
+
+    // Show loading
+    const responseDiv = document.getElementById('ai-response');
+    const answerDiv = document.getElementById('ai-answer');
+    answerDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> {% if user.preferred_language == "sw" %}Mwalimu AI anafikiri...{% else %}Mwalimu AI is thinking...{% endif %}';
+    responseDiv.style.display = 'block';
+
+    // Make API call (using first available lesson for context)
+    const firstLessonId = {{ lessons[0].id if lessons else 1 }};
+    fetch(`/api/lesson_help/${firstLessonId}?question=${encodeURIComponent(question)}`)
+        .then(response => response.json())
+        .then(data => {
+            answerDiv.textContent = data.help || '{% if user.preferred_language == "sw" %}Samahani, sijaweza kusaidia sasa hivi.{% else %}Sorry, I cannot help right now.{% endif %}';
+        })
+        .catch(error => {
+            answerDiv.textContent = '{% if user.preferred_language == "sw" %}Hitilafu imetokea. Jaribu tena.{% else %}An error occurred. Please try again.{% endif %}';
+        });
+}
+
+function downloadOfflineContent() {
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then(function(registration) {
+            // Cache all available lessons
+            const lessons = {{ lessons | tojson }};
+            lessons.forEach(lesson => {
+                const lessonData = {
+                    id: lesson.id,
+                    title: lesson.title,
+                    content: lesson.content,
+                    cbc_strand: lesson.cbc_strand
+                };
+                localStorage.setItem(`lesson_${lesson.id}`, JSON.stringify(lessonData));
+            });
+            
+            alert('{% if user.preferred_language == "sw" %}Maudhui yamehifadhiwa kwa matumizi nje ya mtandao!{% else %}Content saved for offline use!{% endif %}');
+        });
+    } else {
+        alert('{% if user.preferred_language == "sw" %}Huduma hii haipatikani kwenye kivinjari hiki{% else %}Offline feature not supported on this browser{% endif %}');
+    }
+}
+
+// Auto-refresh dashboard data every 5 minutes
+setInterval(function() {
+    window.location.reload();
+}, 300000);
+</script>
+{% endblock %}

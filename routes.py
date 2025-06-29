@@ -1,0 +1,335 @@
+from flask import render_template, request, redirect, url_for, session, flash, jsonify
+from app import app, db
+from models import User, Lesson, Quiz, Progress, CBCStrand, SMSLog
+from ai_tutor import get_ai_feedback, get_lesson_explanation
+from sms_handler import handle_sms_request, handle_ussd_request
+from content_manager import get_lessons_by_grade, get_quiz_by_lesson
+import json
+from datetime import datetime
+
+@app.route('/')
+def index():
+    """Main landing page - adaptive based on user type"""
+    if 'user_id' in session:
+        user = User.query.get(session['user_id'])
+        if user and user.is_parent:
+            return redirect(url_for('parent_dashboard'))
+        else:
+            return redirect(url_for('dashboard'))
+    return render_template('index.html')
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    """User registration - handles both students and parents"""
+    if request.method == 'POST':
+        username = request.form.get('username')
+        phone_number = request.form.get('phone_number')
+        email = request.form.get('email')
+        password = request.form.get('password')
+        age = request.form.get('age')
+        grade_level = request.form.get('grade_level')
+        is_parent = request.form.get('is_parent') == 'on'
+        preferred_language = request.form.get('preferred_language', 'en')
+        
+        # Check if user already exists
+        if User.query.filter_by(username=username).first():
+            flash('Username already exists')
+            return render_template('index.html')
+        
+        # Create new user
+        user = User(
+            username=username,
+            phone_number=phone_number,
+            email=email,
+            age=int(age) if age else None,
+            grade_level=grade_level,
+            is_parent=is_parent,
+            preferred_language=preferred_language
+        )
+        user.set_password(password)
+        
+        db.session.add(user)
+        db.session.commit()
+        
+        session['user_id'] = user.id
+        flash('Registration successful!')
+        
+        if is_parent:
+            return redirect(url_for('parent_dashboard'))
+        else:
+            return redirect(url_for('dashboard'))
+    
+    return render_template('index.html')
+
+@app.route('/login', methods=['POST'])
+def login():
+    """User login"""
+    username = request.form.get('username')
+    password = request.form.get('password')
+    
+    user = User.query.filter_by(username=username).first()
+    
+    if user and user.check_password(password):
+        session['user_id'] = user.id
+        if user.is_parent:
+            return redirect(url_for('parent_dashboard'))
+        else:
+            return redirect(url_for('dashboard'))
+    else:
+        flash('Invalid username or password')
+        return redirect(url_for('index'))
+
+@app.route('/logout')
+def logout():
+    """User logout"""
+    session.pop('user_id', None)
+    return redirect(url_for('index'))
+
+@app.route('/dashboard')
+def dashboard():
+    """Student dashboard showing available lessons and progress"""
+    if 'user_id' not in session:
+        return redirect(url_for('index'))
+    
+    user = User.query.get(session['user_id'])
+    if not user or user.is_parent:
+        return redirect(url_for('parent_dashboard'))
+    
+    # Get lessons for user's grade level
+    lessons = get_lessons_by_grade(user.grade_level)
+    
+    # Get user's progress
+    progress_records = Progress.query.filter_by(user_id=user.id).all()
+    progress_dict = {p.lesson_id: p for p in progress_records}
+    
+    # Get CBC strands progress
+    strands_progress = db.session.query(CBCStrand.name, db.func.avg(Progress.score))\
+        .join(Lesson, Lesson.cbc_strand == CBCStrand.name)\
+        .join(Progress, Progress.lesson_id == Lesson.id)\
+        .filter(Progress.user_id == user.id)\
+        .group_by(CBCStrand.name).all()
+    
+    return render_template('dashboard.html', 
+                         user=user, 
+                         lessons=lessons, 
+                         progress_dict=progress_dict,
+                         strands_progress=strands_progress)
+
+@app.route('/lesson/<int:lesson_id>')
+def lesson(lesson_id):
+    """Display individual lesson content"""
+    if 'user_id' not in session:
+        return redirect(url_for('index'))
+    
+    user = User.query.get(session['user_id'])
+    lesson = Lesson.query.get_or_404(lesson_id)
+    
+    # Check if user has started this lesson
+    progress = Progress.query.filter_by(user_id=user.id, lesson_id=lesson_id).first()
+    if not progress:
+        progress = Progress(user_id=user.id, lesson_id=lesson_id, status='started')
+        db.session.add(progress)
+        db.session.commit()
+    
+    # Get lesson content in preferred language
+    content = lesson.content_sw if user.preferred_language == 'sw' and lesson.content_sw else lesson.content
+    title = lesson.title_sw if user.preferred_language == 'sw' and lesson.title_sw else lesson.title
+    
+    return render_template('lesson.html', 
+                         lesson=lesson, 
+                         content=content, 
+                         title=title,
+                         user=user,
+                         progress=progress)
+
+@app.route('/quiz/<int:lesson_id>')
+def quiz(lesson_id):
+    """Display quiz for a lesson"""
+    if 'user_id' not in session:
+        return redirect(url_for('index'))
+    
+    user = User.query.get(session['user_id'])
+    lesson = Lesson.query.get_or_404(lesson_id)
+    quiz_questions = get_quiz_by_lesson(lesson_id)
+    
+    if not quiz_questions:
+        flash('No quiz available for this lesson')
+        return redirect(url_for('lesson', lesson_id=lesson_id))
+    
+    return render_template('quiz.html', 
+                         lesson=lesson, 
+                         quiz_questions=quiz_questions,
+                         user=user)
+
+@app.route('/submit_quiz', methods=['POST'])
+def submit_quiz():
+    """Handle quiz submission and provide AI feedback"""
+    if 'user_id' not in session:
+        return redirect(url_for('index'))
+    
+    user = User.query.get(session['user_id'])
+    lesson_id = request.form.get('lesson_id')
+    answers = request.form.to_dict()
+    
+    # Calculate score
+    quiz_questions = Quiz.query.filter_by(lesson_id=lesson_id).all()
+    correct_answers = 0
+    total_questions = len(quiz_questions)
+    
+    for question in quiz_questions:
+        user_answer = answers.get(f'question_{question.id}')
+        if user_answer == question.correct_answer:
+            correct_answers += 1
+    
+    score = (correct_answers / total_questions) * 100 if total_questions > 0 else 0
+    
+    # Update progress
+    progress = Progress.query.filter_by(user_id=user.id, lesson_id=lesson_id).first()
+    if progress:
+        progress.score = score
+        progress.attempts += 1
+        progress.status = 'completed' if score >= 70 else 'started'
+        if score >= 90:
+            progress.status = 'mastered'
+        progress.completed_at = datetime.utcnow()
+    
+    # Get AI feedback
+    lesson = Lesson.query.get(lesson_id)
+    feedback = get_ai_feedback(
+        lesson_title=lesson.title,
+        score=score,
+        answers=answers,
+        quiz_questions=quiz_questions,
+        user_language=user.preferred_language
+    )
+    
+    progress.ai_feedback = feedback
+    db.session.commit()
+    
+    flash(f'Quiz completed! Score: {score:.1f}%')
+    return render_template('quiz.html', 
+                         lesson=lesson,
+                         quiz_questions=quiz_questions,
+                         user=user,
+                         score=score,
+                         ai_feedback=feedback,
+                         completed=True)
+
+@app.route('/parent_dashboard')
+def parent_dashboard():
+    """Parent dashboard showing children's progress"""
+    if 'user_id' not in session:
+        return redirect(url_for('index'))
+    
+    user = User.query.get(session['user_id'])
+    if not user or not user.is_parent:
+        return redirect(url_for('dashboard'))
+    
+    # Get children's progress
+    children = User.query.filter_by(parent_id=user.id).all()
+    children_progress = {}
+    
+    for child in children:
+        progress_records = Progress.query.filter_by(user_id=child.id).all()
+        lessons_completed = len([p for p in progress_records if p.status == 'completed'])
+        lessons_mastered = len([p for p in progress_records if p.status == 'mastered'])
+        avg_score = sum(p.score for p in progress_records if p.score) / len(progress_records) if progress_records else 0
+        
+        # CBC strands progress
+        strands_progress = db.session.query(CBCStrand.name, db.func.avg(Progress.score))\
+            .join(Lesson, Lesson.cbc_strand == CBCStrand.name)\
+            .join(Progress, Progress.lesson_id == Lesson.id)\
+            .filter(Progress.user_id == child.id)\
+            .group_by(CBCStrand.name).all()
+        
+        children_progress[child.id] = {
+            'child': child,
+            'lessons_completed': lessons_completed,
+            'lessons_mastered': lessons_mastered,
+            'avg_score': avg_score,
+            'strands_progress': strands_progress,
+            'recent_progress': progress_records[-5:] if progress_records else []
+        }
+    
+    return render_template('parent_dashboard.html', 
+                         user=user,
+                         children=children,
+                         children_progress=children_progress)
+
+@app.route('/sms', methods=['POST'])
+def handle_sms():
+    """Handle incoming SMS messages"""
+    from_number = request.form.get('From')
+    message_body = request.form.get('Body')
+    
+    # Log the SMS
+    sms_log = SMSLog(
+        phone_number=from_number,
+        message_type='incoming',
+        content=message_body
+    )
+    db.session.add(sms_log)
+    
+    # Process the SMS
+    response = handle_sms_request(from_number, message_body)
+    
+    # Log the response
+    sms_log.response = response
+    db.session.commit()
+    
+    return f'<Response><Message>{response}</Message></Response>'
+
+@app.route('/ussd', methods=['POST'])
+def handle_ussd():
+    """Handle USSD requests"""
+    session_id = request.form.get('sessionId')
+    service_code = request.form.get('serviceCode')
+    phone_number = request.form.get('phoneNumber')
+    text = request.form.get('text')
+    
+    # Log the USSD request
+    ussd_log = SMSLog(
+        phone_number=phone_number,
+        message_type='ussd',
+        content=text,
+        session_id=session_id
+    )
+    db.session.add(ussd_log)
+    
+    # Process the USSD request
+    response = handle_ussd_request(session_id, phone_number, text, service_code)
+    
+    # Log the response
+    ussd_log.response = response
+    db.session.commit()
+    
+    return response
+
+@app.route('/api/lesson_help/<int:lesson_id>')
+def lesson_help(lesson_id):
+    """Get AI help for a specific lesson"""
+    if 'user_id' not in session:
+        return jsonify({'error': 'Not authenticated'}), 401
+    
+    user = User.query.get(session['user_id'])
+    lesson = Lesson.query.get_or_404(lesson_id)
+    question = request.args.get('question', '')
+    
+    help_text = get_lesson_explanation(
+        lesson_title=lesson.title,
+        lesson_content=lesson.content,
+        student_question=question,
+        user_language=user.preferred_language
+    )
+    
+    return jsonify({'help': help_text})
+
+# Error handlers
+@app.errorhandler(404)
+def not_found_error(error):
+    return render_template('base.html', error='Page not found'), 404
+
+@app.errorhandler(500)
+def internal_error(error):
+    db.session.rollback()
+    return render_template('base.html', error='Internal server error'), 500

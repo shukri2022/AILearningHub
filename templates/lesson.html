@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - AI Academy{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Lesson Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">{{ title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Lesson Content -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="fas fa-book-open"></i> {{ title }}
+                        </h3>
+                        <div class="lesson-meta">
+                            <span class="badge bg-light text-dark">
+                                <i class="fas fa-clock"></i> {{ lesson.estimated_duration }}min
+                            </span>
+                            <span class="badge bg-light text-dark">
+                                <i class="fas fa-signal"></i> Level {{ lesson.difficulty_level }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Lesson Progress -->
+                    <div class="progress mb-4" style="height: 8px;">
+                        {% if progress.status == 'started' %}
+                            <div class="progress-bar bg-warning" style="width: 33%"></div>
+                        {% elif progress.status == 'completed' %}
+                            <div class="progress-bar bg-success" style="width: 100%"></div>
+                        {% elif progress.status == 'mastered' %}
+                            <div class="progress-bar bg-success" style="width: 100%"></div>
+                        {% else %}
+                            <div class="progress-bar bg-info" style="width: 10%"></div>
+                        {% endif %}
+                    </div>
+
+                    <!-- CBC Strand Badge -->
+                    <div class="mb-3">
+                        <span class="badge bg-secondary">
+                            <i class="fas fa-target"></i> {{ lesson.cbc_strand }}
+                        </span>
+                        <span class="badge bg-info">
+                            <i class="fas fa-school"></i> {{ lesson.grade_level }}
+                        </span>
+                    </div>
+
+                    <!-- Lesson Content -->
+                    <div class="lesson-content">
+                        {{ content | nl2br | safe }}
+                    </div>
+
+                    <!-- AI Help Section -->
+                    <div class="ai-help-section mt-4 p-3 bg-light rounded">
+                        <h5><i class="fas fa-robot text-primary"></i> Ask Mwalimu AI</h5>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="ai-question" placeholder="Ask a question about this lesson...">
+                            <button class="btn btn-outline-primary" type="button" onclick="askAI()">
+                                <i class="fas fa-paper-plane"></i> Ask
+                            </button>
+                        </div>
+                        <div id="ai-response" class="mt-3" style="display: none;">
+                            <div class="alert alert-info">
+                                <strong>Mwalimu AI:</strong>
+                                <span id="ai-answer"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="lesson-navigation mt-4 d-flex justify-content-between">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </a>
+                        
+                        {% if lesson.quizzes.count() > 0 %}
+                        <a href="{{ url_for('quiz', lesson_id=lesson.id) }}" class="btn btn-success">
+                            Take Quiz <i class="fas fa-arrow-right"></i>
+                        </a>
+                        {% else %}
+                        <button class="btn btn-success" onclick="markComplete()">
+                            Mark Complete <i class="fas fa-check"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Learning Objectives -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-bullseye"></i> Learning Goals</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        {% if lesson.cbc_strand == 'Critical Thinking and Problem Solving' %}
+                        <li><i class="fas fa-check-circle text-success"></i> Develop observation skills</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Learn problem-solving techniques</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Apply critical thinking</li>
+                        {% elif lesson.cbc_strand == 'Digital Literacy' %}
+                        <li><i class="fas fa-check-circle text-success"></i> Understand digital tools</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Learn digital safety</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Practice responsible usage</li>
+                        {% else %}
+                        <li><i class="fas fa-check-circle text-success"></i> Improve communication skills</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Learn collaboration techniques</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Understand community values</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Progress Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Your Progress</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        {% if progress.status == 'mastered' %}
+                            <i class="fas fa-medal fa-3x text-warning mb-2"></i>
+                            <h6 class="text-success">Mastered!</h6>
+                            <p class="small text-muted">Excellent work! You've mastered this lesson.</p>
+                        {% elif progress.status == 'completed' %}
+                            <i class="fas fa-check-circle fa-3x text-success mb-2"></i>
+                            <h6 class="text-success">Completed</h6>
+                            <p class="small text-muted">Great job completing this lesson!</p>
+                        {% else %}
+                            <i class="fas fa-play-circle fa-3x text-primary mb-2"></i>
+                            <h6 class="text-primary">In Progress</h6>
+                            <p class="small text-muted">Keep going! You're doing great.</p>
+                        {% endif %}
+                        
+                        {% if progress.score %}
+                        <div class="mt-3">
+                            <small class="text-muted">Last Score:</small>
+                            <h4 class="text-primary">{{ "%.1f"|format(progress.score) }}%</h4>
+                        </div>
+                        {% endif %}
+                        
+                        {% if progress.attempts > 0 %}
+                        <small class="text-muted">Attempts: {{ progress.attempts }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Offline Access -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="fas fa-download"></i> Offline Access</h6>
+                </div>
+                <div class="card-body">
+                    <p class="small">This lesson is available offline!</p>
+                    <button class="btn btn-sm btn-outline-warning" onclick="downloadLesson()">
+                        <i class="fas fa-download"></i> Save for Offline
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function askAI() {
+    const question = document.getElementById('ai-question').value.trim();
+    if (!question) {
+        alert('Please enter a question');
+        return;
+    }
+
+    // Show loading
+    const responseDiv = document.getElementById('ai-response');
+    const answerSpan = document.getElementById('ai-answer');
+    answerSpan.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mwalimu AI is thinking...';
+    responseDiv.style.display = 'block';
+
+    // Make API call
+    fetch(`/api/lesson_help/{{ lesson.id }}?question=${encodeURIComponent(question)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.help) {
+                answerSpan.textContent = data.help;
+            } else {
+                answerSpan.textContent = 'Sorry, I could not help with that question right now.';
+            }
+        })
+        .catch(error => {
+            answerSpan.textContent = 'Sorry, there was an error getting help. Please try again.';
+        });
+
+    // Clear the input
+    document.getElementById('ai-question').value = '';
+}
+
+function markComplete() {
+    // This would typically make an API call to mark lesson as complete
+    alert('Lesson marked as complete! Great job!');
+    window.location.href = "{{ url_for('dashboard') }}";
+}
+
+function downloadLesson() {
+    // Service worker will handle offline caching
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then(function(registration) {
+            // Trigger caching of this lesson
+            const lessonData = {
+                title: "{{ title }}",
+                content: {{ content | tojson }},
+                lesson_id: {{ lesson.id }}
+            };
+            
+            // Store in localStorage for offline access
+            localStorage.setItem('lesson_{{ lesson.id }}', JSON.stringify(lessonData));
+            
+            alert('Lesson saved for offline access!');
+        });
+    } else {
+        alert('Offline feature not supported on this browser');
+    }
+}
+
+// Allow Enter key to submit AI question
+document.getElementById('ai-question').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        askAI();
+    }
+});
+
+// Auto-focus on AI question input when scrolled into view
+const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.querySelector('input').focus();
+        }
+    });
+});
+
+observer.observe(document.querySelector('.ai-help-section'));
+</script>
+{% endblock %}

@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz: {{ lesson.title }} - AI Academy{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Quiz Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('lesson', lesson_id=lesson.id) }}">{{ lesson.title }}</a></li>
+                    <li class="breadcrumb-item active">Quiz</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    {% if completed %}
+    <!-- Quiz Results -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header {% if score >= 90 %}bg-success{% elif score >= 70 %}bg-primary{% else %}bg-warning{% endif %} text-white text-center">
+                    <h3 class="mb-0">
+                        {% if score >= 90 %}
+                            <i class="fas fa-trophy"></i> Excellent Work!
+                        {% elif score >= 70 %}
+                            <i class="fas fa-thumbs-up"></i> Good Job!
+                        {% else %}
+                            <i class="fas fa-redo"></i> Keep Trying!
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="card-body text-center">
+                    <div class="score-display mb-4">
+                        <h1 class="display-3 {% if score >= 90 %}text-success{% elif score >= 70 %}text-primary{% else %}text-warning{% endif %}">
+                            {{ "%.1f"|format(score) }}%
+                        </h1>
+                        <p class="lead">Your Score / Alama Yako</p>
+                    </div>
+
+                    <!-- AI Feedback -->
+                    {% if ai_feedback %}
+                    <div class="ai-feedback-section mb-4">
+                        <div class="alert alert-info">
+                            <h5><i class="fas fa-robot text-primary"></i> Mwalimu AI Says:</h5>
+                            <p class="mb-0">{{ ai_feedback }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        {% if score < 70 %}
+                        <a href="{{ url_for('quiz', lesson_id=lesson.id) }}" class="btn btn-warning btn-lg me-2">
+                            <i class="fas fa-redo"></i> Try Again
+                        </a>
+                        {% endif %}
+                        
+                        <a href="{{ url_for('lesson', lesson_id=lesson.id) }}" class="btn btn-outline-primary btn-lg me-2">
+                            <i class="fas fa-book"></i> Review Lesson
+                        </a>
+                        
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-success btn-lg">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </div>
+
+                    <!-- Progress Indicators -->
+                    <div class="progress-indicators mt-4">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <i class="fas fa-clock fa-2x text-muted mb-2"></i>
+                                <h6>Time Spent</h6>
+                                <p class="text-muted">~{{ lesson.estimated_duration }} minutes</p>
+                            </div>
+                            <div class="col-md-4">
+                                <i class="fas fa-target fa-2x text-muted mb-2"></i>
+                                <h6>CBC Strand</h6>
+                                <p class="text-muted">{{ lesson.cbc_strand }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <i class="fas fa-medal fa-2x text-muted mb-2"></i>
+                                <h6>Status</h6>
+                                <p class="{% if score >= 90 %}text-success{% elif score >= 70 %}text-primary{% else %}text-warning{% endif %}">
+                                    {% if score >= 90 %}Mastered{% elif score >= 70 %}Completed{% else %}In Progress{% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Quiz Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="fas fa-question-circle"></i> Quiz: {{ lesson.title }}
+                        </h3>
+                        <span class="badge bg-light text-dark">
+                            {{ quiz_questions | length }} Questions
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Quiz Instructions -->
+                    <div class="alert alert-info mb-4">
+                        <h6><i class="fas fa-info-circle"></i> Instructions / Maagizo:</h6>
+                        <ul class="mb-0">
+                            <li>Read each question carefully / Soma kila swali kwa makini</li>
+                            <li>Choose the best answer / Chagua jibu bora zaidi</li>
+                            <li>You need 70% to pass / Unahitaji 70% kupita</li>
+                            <li>Mwalimu AI will give you feedback / Mwalimu AI atakupa maoni</li>
+                        </ul>
+                    </div>
+
+                    <!-- Quiz Form -->
+                    <form method="POST" action="{{ url_for('submit_quiz') }}" id="quizForm">
+                        <input type="hidden" name="lesson_id" value="{{ lesson.id }}">
+                        
+                        {% for question in quiz_questions %}
+                        <div class="question-card mb-4 p-3 border rounded">
+                            <h5 class="question-number mb-3">
+                                <span class="badge bg-secondary">{{ loop.index }}</span>
+                                {% if user.preferred_language == 'sw' and question.question_sw %}
+                                    {{ question.question_sw }}
+                                {% else %}
+                                    {{ question.question }}
+                                {% endif %}
+                            </h5>
+                            
+                            <div class="options">
+                                {% set options = question.options_sw if user.preferred_language == 'sw' and question.options_sw else question.options %}
+                                {% for option in options %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" 
+                                           name="question_{{ question.id }}" 
+                                           id="q{{ question.id }}_{{ loop.index0 }}" 
+                                           value="{{ option }}" required>
+                                    <label class="form-check-label" for="q{{ question.id }}_{{ loop.index0 }}">
+                                        {{ option }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <!-- Submit Button -->
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-paper-plane"></i> Submit Quiz / Wasilisha Jaribio
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Need Help?</h5>
+                </div>
+                <div class="card-body">
+                    <p>If you're stuck on a question, you can:</p>
+                    <ul>
+                        <li>Review the lesson content again</li>
+                        <li>Ask Mwalimu AI for hints</li>
+                        <li>Take your time - there's no rush!</li>
+                    </ul>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('lesson', lesson_id=lesson.id) }}" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-book"></i> Review Lesson
+                        </a>
+                        <button class="btn btn-outline-info btn-sm" onclick="getHint()">
+                            <i class="fas fa-robot"></i> Ask for Hint
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Hint Modal -->
+<div class="modal fade" id="hintModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-robot"></i> Mwalimu AI Hint</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="hint-content">
+                    <p><i class="fas fa-spinner fa-spin"></i> Getting hint...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function getHint() {
+    // Open hint modal
+    const hintModal = new bootstrap.Modal(document.getElementById('hintModal'));
+    hintModal.show();
+    
+    // Get a general hint for the lesson
+    fetch(`/api/lesson_help/{{ lesson.id }}?question=Can you give me a hint for the quiz?`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('hint-content').innerHTML = 
+                '<p><strong>Mwalimu AI:</strong> ' + (data.help || 'Think carefully about what you learned in the lesson!') + '</p>';
+        })
+        .catch(error => {
+            document.getElementById('hint-content').innerHTML = 
+                '<p>Remember to think about the main points from the lesson. You can do it!</p>';
+        });
+}
+
+// Form validation
+document.getElementById('quizForm').addEventListener('submit', function(e) {
+    const questions = document.querySelectorAll('.question-card');
+    let allAnswered = true;
+    
+    questions.forEach(function(questionCard, index) {
+        const radios = questionCard.querySelectorAll('input[type="radio"]');
+        const answered = Array.from(radios).some(radio => radio.checked);
+        
+        if (!answered) {
+            allAnswered = false;
+            questionCard.classList.add('border-danger');
+            questionCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            questionCard.classList.remove('border-danger');
+        }
+    });
+    
+    if (!allAnswered) {
+        e.preventDefault();
+        alert('Please answer all questions before submitting. / Tafadhali jibu maswali yote kabla ya kuwasilisha.');
+    }
+});
+
+// Add visual feedback when options are selected
+document.querySelectorAll('input[type="radio"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+        // Remove selection styling from all options in this question
+        const questionCard = this.closest('.question-card');
+        questionCard.querySelectorAll('.form-check').forEach(function(option) {
+            option.classList.remove('selected-option');
+        });
+        
+        // Add selection styling to chosen option
+        this.closest('.form-check').classList.add('selected-option');
+        
+        // Remove error border if it exists
+        questionCard.classList.remove('border-danger');
+    });
+});
+
+// Progress indicator
+const form = document.getElementById('quizForm');
+if (form) {
+    const totalQuestions = document.querySelectorAll('.question-card').length;
+    let answeredQuestions = 0;
+    
+    function updateProgress() {
+        answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+        const progress = (answeredQuestions / totalQuestions) * 100;
+        
+        // You could add a progress bar here if desired
+        console.log(`Progress: ${progress}%`);
+    }
+    
+    document.querySelectorAll('input[type="radio"]').forEach(function(radio) {
+        radio.addEventListener('change', updateProgress);
+    });
+}
+
+// Auto-save to localStorage for offline capability
+{% if not completed %}
+setInterval(function() {
+    const formData = new FormData(document.getElementById('quizForm'));
+    const answers = {};
+    for (let [key, value] of formData.entries()) {
+        if (key !== 'lesson_id') {
+            answers[key] = value;
+        }
+    }
+    localStorage.setItem('quiz_progress_{{ lesson.id }}', JSON.stringify(answers));
+}, 30000); // Save every 30 seconds
+
+// Restore from localStorage
+window.addEventListener('load', function() {
+    const saved = localStorage.getItem('quiz_progress_{{ lesson.id }}');
+    if (saved) {
+        const answers = JSON.parse(saved);
+        for (let [key, value] of Object.entries(answers)) {
+            const input = document.querySelector(`input[name="${key}"][value="${value}"]`);
+            if (input) {
+                input.checked = true;
+                input.dispatchEvent(new Event('change'));
+            }
+        }
+    }
+});
+{% endif %}
+</script>
+
+<style>
+.selected-option {
+    background-color: #e7f3ff;
+    border-radius: 5px;
+}
+
+.question-card {
+    transition: border-color 0.3s ease;
+}
+
+.question-card.border-danger {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.score-display {
+    animation: scoreReveal 1s ease-in-out;
+}
+
+@keyframes scoreReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+</style>
+{% endblock %}

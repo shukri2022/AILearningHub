@@ -1,0 +1,145 @@
+{
+  "name": "AI Academy for Kids",
+  "short_name": "AI Academy",
+  "description": "AI-powered learning platform for Kenyan children with CBC-aligned content",
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2E7D32",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en-US",
+  "categories": ["education", "kids", "learning"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Ccircle cx='36' cy='36' r='36' fill='%232E7D32'/%3E%3Cpath d='M18 24h36v24H18z' fill='%23fff'/%3E%3Cpath d='M22 28h28v4H22zm0 8h28v4H22zm0 8h20v4H22z' fill='%232E7D32'/%3E%3Ccircle cx='52' cy='20' r='6' fill='%23FF9800'/%3E%3C/svg%3E",
+      "sizes": "72x72",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Ccircle cx='48' cy='48' r='48' fill='%232E7D32'/%3E%3Cpath d='M24 32h48v32H24z' fill='%23fff'/%3E%3Cpath d='M30 38h36v5H30zm0 10h36v5H30zm0 10h26v5H30z' fill='%232E7D32'/%3E%3Ccircle cx='68' cy='28' r='8' fill='%23FF9800'/%3E%3Cpath d='M64 24h8v8h-8z' fill='%23FFF'/%3E%3Cpath d='M66 26h4v4h-4z' fill='%23FF9800'/%3E%3C/svg%3E",
+      "sizes": "96x96",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%232E7D32'/%3E%3Cpath d='M32 42h64v44H32z' fill='%23fff'/%3E%3Cpath d='M40 50h48v6H40zm0 14h48v6H40zm0 14h36v6H40z' fill='%232E7D32'/%3E%3Ccircle cx='90' cy='38' r='10' fill='%23FF9800'/%3E%3Cpath d='M85 33h10v10H85z' fill='%23FFF'/%3E%3Cpath d='M87 35h6v6h-6z' fill='%23FF9800'/%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Ccircle cx='96' cy='96' r='96' fill='%232E7D32'/%3E%3Cpath d='M48 64h96v64H48z' fill='%23fff'/%3E%3Cpath d='M60 76h72v8H60zm0 20h72v8H60zm0 20h54v8H60z' fill='%232E7D32'/%3E%3Ccircle cx='134' cy='58' r='14' fill='%23FF9800'/%3E%3Cpath d='M127 51h14v14h-14z' fill='%23FFF'/%3E%3Cpath d='M130 54h8v8h-8z' fill='%23FF9800'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Ccircle cx='256' cy='256' r='256' fill='%232E7D32'/%3E%3Cpath d='M128 170h256v172H128z' fill='%23fff'/%3E%3Cpath d='M160 202h192v22H160zm0 54h192v22H160zm0 54h144v22H160z' fill='%232E7D32'/%3E%3Ccircle cx='358' cy='154' r='38' fill='%23FF9800'/%3E%3Cpath d='M339 135h38v38h-38z' fill='%23FFF'/%3E%3Cpath d='M346 142h24v24h-24z' fill='%23FF9800'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%23f5f5f5'/%3E%3Crect x='40' y='40' width='1200' height='80' rx='8' fill='%232E7D32'/%3E%3Ctext x='80' y='90' font-family='Arial' font-size='24' fill='white'%3EAI Academy for Kids%3C/text%3E%3Crect x='40' y='160' width='580' height='520' rx='8' fill='white'/%3E%3Ctext x='80' y='200' font-family='Arial' font-size='18' fill='%23333'%3EAvailable Lessons%3C/text%3E%3Crect x='80' y='220' width='500' height='60' rx='4' fill='%23f8f9fa'/%3E%3Ctext x='100' y='255' font-family='Arial' font-size='14' fill='%23333'%3EThe Story of Wanjiku the Brave%3C/text%3E%3Crect x='80' y='300' width='500' height='60' rx='4' fill='%23f8f9fa'/%3E%3Ctext x='100' y='335' font-family='Arial' font-size='14' fill='%23333'%3EUnderstanding Our Digital World%3C/text%3E%3Crect x='660' y='160' width='580' height='520' rx='8' fill='white'/%3E%3Ctext x='700' y='200' font-family='Arial' font-size='18' fill='%23333'%3ECBC Progress%3C/text%3E%3C/svg%3E",
+      "sizes": "1280x720",
+      "type": "image/svg+xml",
+      "form_factor": "wide",
+      "label": "AI Academy Dashboard"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 375 812'%3E%3Crect width='375' height='812' fill='%23f5f5f5'/%3E%3Crect x='20' y='44' width='335' height='60' rx='8' fill='%232E7D32'/%3E%3Ctext x='40' y='80' font-family='Arial' font-size='16' fill='white'%3EAI Academy%3C/text%3E%3Crect x='20' y='124' width='335' height='300' rx='8' fill='white'/%3E%3Ctext x='40' y='154' font-family='Arial' font-size='14' fill='%23333'%3ELesson: Digital Literacy%3C/text%3E%3Ctext x='40' y='180' font-family='Arial' font-size='12' fill='%23666'%3EToday we learn about digital tools and how to use them safely...%3C/text%3E%3Crect x='20' y='444' width='335' height='200' rx='8' fill='white'/%3E%3Ctext x='40' y='474' font-family='Arial' font-size='14' fill='%23333'%3EQuiz Questions%3C/text%3E%3C/svg%3E",
+      "sizes": "375x812",
+      "type": "image/svg+xml",
+      "form_factor": "narrow",
+      "label": "Mobile Learning Experience"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "description": "Go to your learning dashboard",
+      "url": "/dashboard",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cpath d='M48 12L12 36v48h24V60h24v24h24V36L48 12z' fill='%232E7D32'/%3E%3C/svg%3E",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Lessons",
+      "short_name": "Lessons",
+      "description": "Browse available lessons",
+      "url": "/dashboard#lessons",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cpath d='M24 12h48c6.6 0 12 5.4 12 12v48c0 6.6-5.4 12-12 12H24c-6.6 0-12-5.4-12-12V24c0-6.6 5.4-12 12-12z' fill='%232E7D32'/%3E%3Cpath d='M32 28h32v4H32zm0 12h32v4H32zm0 12h24v4H32z' fill='white'/%3E%3C/svg%3E",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Progress",
+      "short_name": "Progress",
+      "description": "View your learning progress",
+      "url": "/dashboard#progress",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Ccircle cx='48' cy='48' r='36' fill='none' stroke='%23e0e0e0' stroke-width='8'/%3E%3Ccircle cx='48' cy='48' r='36' fill='none' stroke='%232E7D32' stroke-width='8' stroke-dasharray='150 70' stroke-linecap='round' transform='rotate(-90 48 48)'/%3E%3Ctext x='48' y='54' text-anchor='middle' font-family='Arial' font-size='14' fill='%232E7D32'%3E75%25%3C/text%3E%3C/svg%3E",
+          "sizes": "96x96",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui", "browser"],
+  "protocol_handlers": [
+    {
+      "protocol": "web+aiacademy",
+      "url": "/?lesson=%s"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/",
+      "accept": {
+        "application/json": [".json"]
+      }
+    }
+  ],
+  "share_target": {
+    "action": "/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+  "permissions": [
+    "notifications",
+    "background-sync",
+    "geolocation"
+  ],
+  "features": [
+    "offline-support",
+    "push-notifications",
+    "background-sync",
+    "responsive-design",
+    "accessibility"
+  ]
+}

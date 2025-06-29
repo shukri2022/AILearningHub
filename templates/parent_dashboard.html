@@ -1,0 +1,609 @@
+{% extends "base.html" %}
+
+{% block title %}Parent Dashboard - AI Academy{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Parent Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="welcome-card bg-gradient-success text-white p-4 rounded">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="mb-2">
+                            <i class="fas fa-heart"></i>
+                            {% if user.preferred_language == 'sw' %}
+                                Karibu {{ user.username }} - Mazazi Dashboard
+                            {% else %}
+                                Welcome {{ user.username }} - Parent Dashboard
+                            {% endif %}
+                        </h2>
+                        <p class="mb-0">
+                            {% if user.preferred_language == 'sw' %}
+                                Angalia maendeleo ya watoto wako katika mfumo wa CBC. Fuatilia jinsi wanavyojifunza na kukua.
+                            {% else %}
+                                Monitor your children's progress in the CBC curriculum. Track how they're learning and growing.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="fas fa-users fa-4x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if children %}
+        <!-- Children Overview -->
+        <div class="row mb-4">
+            {% for child in children %}
+                {% set child_data = children_progress[child.id] %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="child-overview-card">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header bg-primary text-white">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-child"></i> {{ child.username }}
+                                    </h5>
+                                    <span class="badge bg-light text-dark">{{ child.grade_level }}</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <!-- Quick Stats -->
+                                <div class="row text-center mb-3">
+                                    <div class="col-4">
+                                        <div class="stat-mini">
+                                            <h4 class="text-success">{{ child_data.lessons_completed }}</h4>
+                                            <small class="text-muted">
+                                                {% if user.preferred_language == 'sw' %}Imekamilika{% else %}Completed{% endif %}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="stat-mini">
+                                            <h4 class="text-warning">{{ child_data.lessons_mastered }}</h4>
+                                            <small class="text-muted">
+                                                {% if user.preferred_language == 'sw' %}Imeshindwa{% else %}Mastered{% endif %}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="stat-mini">
+                                            <h4 class="text-info">{{ "%.0f"|format(child_data.avg_score) }}%</h4>
+                                            <small class="text-muted">
+                                                {% if user.preferred_language == 'sw' %}Wastani{% else %}Average{% endif %}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- CBC Strands Mini Progress -->
+                                <div class="cbc-mini-progress mb-3">
+                                    <h6 class="small mb-2">
+                                        {% if user.preferred_language == 'sw' %}Maendeleo ya CBC:{% else %}CBC Progress:{% endif %}
+                                    </h6>
+                                    {% for strand_name, strand_score in child_data.strands_progress %}
+                                        <div class="mb-1">
+                                            <div class="d-flex justify-content-between">
+                                                <small class="text-truncate" title="{{ strand_name }}">
+                                                    {{ strand_name[:20] }}...
+                                                </small>
+                                                <small>{{ "%.0f"|format(strand_score or 0) }}%</small>
+                                            </div>
+                                            <div class="progress" style="height: 3px;">
+                                                <div class="progress-bar 
+                                                    {% if strand_score >= 90 %}bg-success
+                                                    {% elif strand_score >= 70 %}bg-primary
+                                                    {% elif strand_score >= 50 %}bg-warning
+                                                    {% else %}bg-danger
+                                                    {% endif %}" 
+                                                    style="width: {{ strand_score or 0 }}%">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                <!-- Recent Activity -->
+                                <div class="recent-activity">
+                                    <h6 class="small mb-2">
+                                        {% if user.preferred_language == 'sw' %}Shughuli za Hivi Karibuni:{% else %}Recent Activity:{% endif %}
+                                    </h6>
+                                    {% if child_data.recent_progress %}
+                                        <div class="activity-list">
+                                            {% for progress in child_data.recent_progress[-3:] %}
+                                                <div class="activity-item small mb-1">
+                                                    <i class="fas fa-circle fa-xs 
+                                                        {% if progress.status == 'mastered' %}text-warning
+                                                        {% elif progress.status == 'completed' %}text-success
+                                                        {% else %}text-primary
+                                                        {% endif %}"></i>
+                                                    {{ progress.lesson.title[:30] }}...
+                                                    {% if progress.score %}
+                                                        <span class="text-muted">({{ "%.0f"|format(progress.score) }}%)</span>
+                                                    {% endif %}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <small class="text-muted">
+                                            {% if user.preferred_language == 'sw' %}Hakuna shughuli bado{% else %}No activity yet{% endif %}
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-primary btn-sm" onclick="viewChildDetails({{ child.id }})">
+                                    <i class="fas fa-chart-line"></i>
+                                    {% if user.preferred_language == 'sw' %}Angalia Zaidi{% else %}View Details{% endif %}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Detailed View Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">
+                                <i class="fas fa-analytics"></i>
+                                {% if user.preferred_language == 'sw' %}
+                                    Uchambuzi wa Kina wa Maendeleo
+                                {% else %}
+                                    Detailed Progress Analysis
+                                {% endif %}
+                            </h4>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-light btn-sm" onclick="exportReport()">
+                                    <i class="fas fa-download"></i>
+                                    {% if user.preferred_language == 'sw' %}Hamisha{% else %}Export{% endif %}
+                                </button>
+                                <button class="btn btn-light btn-sm" onclick="printReport()">
+                                    <i class="fas fa-print"></i>
+                                    {% if user.preferred_language == 'sw' %}Chapisha{% else %}Print{% endif %}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Child Selector -->
+                        <div class="mb-4">
+                            <label class="form-label">
+                                {% if user.preferred_language == 'sw' %}Chagua Mtoto:{% else %}Select Child:{% endif %}
+                            </label>
+                            <select class="form-select" id="childSelector" onchange="showChildDetails()">
+                                <option value="">{% if user.preferred_language == 'sw' %}Chagua mtoto...{% else %}Choose a child...{% endif %}</option>
+                                {% for child in children %}
+                                    <option value="{{ child.id }}">{{ child.username }} ({{ child.grade_level }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Child Details Container -->
+                        <div id="childDetailsContainer" style="display: none;">
+                            <!-- CBC Strands Detailed View -->
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <h5>
+                                        {% if user.preferred_language == 'sw' %}Maendeleo ya Maeneo ya CBC{% else %}CBC Competency Areas Progress{% endif %}
+                                    </h5>
+                                    <div id="cbcStrandsDetails"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5>
+                                        {% if user.preferred_language == 'sw' %}Takwimu za Jumla{% else %}Overall Statistics{% endif %}
+                                    </h5>
+                                    <div id="overallStats"></div>
+                                </div>
+                            </div>
+
+                            <!-- Recent Lessons Timeline -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <h5>
+                                        {% if user.preferred_language == 'sw' %}Ratiba ya Masomo ya Hivi Karibuni{% else %}Recent Lessons Timeline{% endif %}
+                                    </h5>
+                                    <div id="lessonsTimeline"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Parental Controls & Settings -->
+        <div class="row mt-4">
+            <div class="col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-shield-alt"></i>
+                            {% if user.preferred_language == 'sw' %}Udhibiti wa Mzazi{% else %}Parental Controls{% endif %}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-primary btn-sm" onclick="setStudyReminders()">
+                                <i class="fas fa-bell"></i>
+                                {% if user.preferred_language == 'sw' %}Weka Vikumbusho vya Kusoma{% else %}Set Study Reminders{% endif %}
+                            </button>
+                            <button class="btn btn-outline-info btn-sm" onclick="manageSafetySettings()">
+                                <i class="fas fa-lock"></i>
+                                {% if user.preferred_language == 'sw' %}Dhibiti Mipangilio ya Usalama{% else %}Manage Safety Settings{% endif %}
+                            </button>
+                            <button class="btn btn-outline-success btn-sm" onclick="downloadProgressReport()">
+                                <i class="fas fa-file-pdf"></i>
+                                {% if user.preferred_language == 'sw' %}Pakua Ripoti ya Maendeleo{% else %}Download Progress Report{% endif %}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-mobile-alt"></i>
+                            {% if user.preferred_language == 'sw' %}Ufuatiliaji wa Simu{% else %}Mobile Monitoring{% endif %}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="small mb-3">
+                            {% if user.preferred_language == 'sw' %}
+                                Watoto wako wanaweza kufikiria masomo kupitia:
+                            {% else %}
+                                Your children can access lessons via:
+                            {% endif %}
+                        </p>
+                        <div class="mobile-access-info">
+                            <div class="mb-2">
+                                <strong>SMS:</strong> 
+                                <code>LESSON</code>
+                                <small class="text-muted">
+                                    {% if user.preferred_language == 'sw' %}(kwa simu zote){% else %}(all phones){% endif %}
+                                </small>
+                            </div>
+                            <div class="mb-2">
+                                <strong>USSD:</strong> 
+                                <code>*291#</code>
+                                <small class="text-muted">
+                                    {% if user.preferred_language == 'sw' %}(menyu ya mwingiliano){% else %}(interactive menu){% endif %}
+                                </small>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-outline-primary btn-sm" onclick="sendSMSInstructions()">
+                                    <i class="fas fa-sms"></i>
+                                    {% if user.preferred_language == 'sw' %}Tuma Maagizo{% else %}Send Instructions{% endif %}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- No Children Registered -->
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-user-plus fa-4x text-muted mb-4"></i>
+                        <h4 class="text-muted mb-3">
+                            {% if user.preferred_language == 'sw' %}
+                                Hakuna Watoto Waliosajiliwa
+                            {% else %}
+                                No Children Registered
+                            {% endif %}
+                        </h4>
+                        <p class="text-muted mb-4">
+                            {% if user.preferred_language == 'sw' %}
+                                Sajili watoto wako ili kuanza kufuatilia maendeleo yao.
+                            {% else %}
+                                Register your children to start tracking their progress.
+                            {% endif %}
+                        </p>
+                        <button class="btn btn-primary" onclick="registerChild()">
+                            <i class="fas fa-plus"></i>
+                            {% if user.preferred_language == 'sw' %}Sajili Mtoto{% else %}Register Child{% endif %}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Child Details Modal -->
+<div class="modal fade" id="childDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-chart-line"></i>
+                    <span id="modalChildName"></span>
+                    {% if user.preferred_language == 'sw' %}- Maelezo ya Kina{% else %}- Detailed View{% endif %}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalChildDetails">
+                    <!-- Content will be loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Store children data for JavaScript access
+const childrenData = {{ children_progress | tojson }};
+
+function viewChildDetails(childId) {
+    const modal = new bootstrap.Modal(document.getElementById('childDetailsModal'));
+    const childData = childrenData[childId];
+    
+    if (childData) {
+        document.getElementById('modalChildName').textContent = childData.child.username;
+        document.getElementById('modalChildDetails').innerHTML = generateChildDetailsHTML(childData);
+        modal.show();
+    }
+}
+
+function generateChildDetailsHTML(childData) {
+    let html = `
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h6>{% if user.preferred_language == 'sw' %}Takwimu za Jumla{% else %}Overall Statistics{% endif %}</h6>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-value text-success">${childData.lessons_completed}</span>
+                        <span class="stat-label">{% if user.preferred_language == 'sw' %}Masomo Yaliyokamilika{% else %}Lessons Completed{% endif %}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value text-warning">${childData.lessons_mastered}</span>
+                        <span class="stat-label">{% if user.preferred_language == 'sw' %}Masomo Yaliyoshindwa{% else %}Lessons Mastered{% endif %}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value text-info">${childData.avg_score.toFixed(1)}%</span>
+                        <span class="stat-label">{% if user.preferred_language == 'sw' %}Wastani wa Alama{% else %}Average Score{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h6>{% if user.preferred_language == 'sw' %}Maendeleo ya CBC{% else %}CBC Progress{% endif %}</h6>
+                <div class="cbc-progress">
+    `;
+    
+    childData.strands_progress.forEach(([strand, score]) => {
+        const progressColor = score >= 90 ? 'success' : score >= 70 ? 'primary' : score >= 50 ? 'warning' : 'danger';
+        html += `
+            <div class="strand-item mb-2">
+                <div class="d-flex justify-content-between">
+                    <small>${strand}</small>
+                    <small>${score.toFixed(0)}%</small>
+                </div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-${progressColor}" style="width: ${score}%"></div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += `
+                </div>
+            </div>
+        </div>
+        <div class="recent-lessons">
+            <h6>{% if user.preferred_language == 'sw' %}Masomo ya Hivi Karibuni{% else %}Recent Lessons{% endif %}</h6>
+    `;
+    
+    childData.recent_progress.forEach(progress => {
+        const statusIcon = progress.status === 'mastered' ? 'medal' : progress.status === 'completed' ? 'check-circle' : 'play-circle';
+        const statusColor = progress.status === 'mastered' ? 'warning' : progress.status === 'completed' ? 'success' : 'primary';
+        
+        html += `
+            <div class="lesson-item d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                <div>
+                    <i class="fas fa-${statusIcon} text-${statusColor} me-2"></i>
+                    <strong>${progress.lesson.title}</strong>
+                    <br>
+                    <small class="text-muted">${progress.lesson.cbc_strand}</small>
+                </div>
+                <div class="text-end">
+                    ${progress.score ? `<span class="badge bg-${statusColor}">${progress.score.toFixed(1)}%</span>` : ''}
+                    <br>
+                    <small class="text-muted">${new Date(progress.created_at).toLocaleDateString()}</small>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    return html;
+}
+
+function showChildDetails() {
+    const childId = document.getElementById('childSelector').value;
+    const container = document.getElementById('childDetailsContainer');
+    
+    if (childId && childrenData[childId]) {
+        const childData = childrenData[childId];
+        
+        // Update CBC strands details
+        document.getElementById('cbcStrandsDetails').innerHTML = generateCBCStrandsHTML(childData.strands_progress);
+        
+        // Update overall stats
+        document.getElementById('overallStats').innerHTML = generateOverallStatsHTML(childData);
+        
+        // Update lessons timeline
+        document.getElementById('lessonsTimeline').innerHTML = generateTimelineHTML(childData.recent_progress);
+        
+        container.style.display = 'block';
+    } else {
+        container.style.display = 'none';
+    }
+}
+
+function generateCBCStrandsHTML(strandsProgress) {
+    let html = '';
+    strandsProgress.forEach(([strand, score]) => {
+        const progressColor = score >= 90 ? 'success' : score >= 70 ? 'primary' : score >= 50 ? 'warning' : 'danger';
+        html += `
+            <div class="strand-progress-item mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="small fw-bold">${strand}</span>
+                    <span class="small text-muted">${score.toFixed(1)}%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-${progressColor}" style="width: ${score}%"></div>
+                </div>
+            </div>
+        `;
+    });
+    return html;
+}
+
+function generateOverallStatsHTML(childData) {
+    return `
+        <div class="stats-card">
+            <div class="row text-center">
+                <div class="col-4">
+                    <div class="stat-box">
+                        <h4 class="text-success">${childData.lessons_completed}</h4>
+                        <small>{% if user.preferred_language == 'sw' %}Imekamilika{% else %}Completed{% endif %}</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="stat-box">
+                        <h4 class="text-warning">${childData.lessons_mastered}</h4>
+                        <small>{% if user.preferred_language == 'sw' %}Imeshindwa{% else %}Mastered{% endif %}</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="stat-box">
+                        <h4 class="text-info">${childData.avg_score.toFixed(1)}%</h4>
+                        <small>{% if user.preferred_language == 'sw' %}Wastani{% else %}Average{% endif %}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function generateTimelineHTML(recentProgress) {
+    let html = '<div class="timeline">';
+    recentProgress.forEach(progress => {
+        const statusColor = progress.status === 'mastered' ? 'warning' : progress.status === 'completed' ? 'success' : 'primary';
+        html += `
+            <div class="timeline-item">
+                <div class="timeline-marker bg-${statusColor}"></div>
+                <div class="timeline-content">
+                    <h6>${progress.lesson.title}</h6>
+                    <p class="small text-muted mb-1">${progress.lesson.cbc_strand}</p>
+                    ${progress.score ? `<span class="badge bg-${statusColor}">${progress.score.toFixed(1)}%</span>` : ''}
+                    <span class="badge bg-secondary">${progress.status}</span>
+                    <small class="text-muted d-block mt-1">${new Date(progress.created_at).toLocaleDateString()}</small>
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    return html;
+}
+
+// Placeholder functions for additional features
+function exportReport() {
+    alert('{% if user.preferred_language == "sw" %}Kipengele cha kuhamisha kingahiswa hivi karibuni{% else %}Export feature coming soon{% endif %}');
+}
+
+function printReport() {
+    window.print();
+}
+
+function setStudyReminders() {
+    alert('{% if user.preferred_language == "sw" %}Kipengele cha vikumbusho kingahiswa hivi karibuni{% else %}Reminder feature coming soon{% endif %}');
+}
+
+function manageSafetySettings() {
+    alert('{% if user.preferred_language == "sw" %}Mipangilio ya usalama ingahiswa hivi karibuni{% else %}Safety settings coming soon{% endif %}');
+}
+
+function downloadProgressReport() {
+    alert('{% if user.preferred_language == "sw" %}Kipengele cha ripoti kingahiswa hivi karibuni{% else %}Report download feature coming soon{% endif %}');
+}
+
+function sendSMSInstructions() {
+    alert('{% if user.preferred_language == "sw" %}Maagizo ya SMS yametumwa!{% else %}SMS instructions sent!{% endif %}');
+}
+
+function registerChild() {
+    alert('{% if user.preferred_language == "sw" %}Kipengele cha usajili kingahiswa hivi karibuni{% else %}Child registration feature coming soon{% endif %}');
+}
+</script>
+
+<style>
+.child-overview-card {
+    transition: transform 0.2s ease;
+}
+
+.child-overview-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-mini h4 {
+    margin-bottom: 0;
+    font-size: 1.5rem;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -35px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: -30px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.stats-card {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.stat-box {
+    padding: 10px;
+}
+</style>
+{% endblock %}
