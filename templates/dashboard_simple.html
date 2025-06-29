@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AI Academy{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-success">
+                <h3>
+                    {% if user.preferred_language == 'sw' %}
+                        Karibu {{ user.username }}! 🎓
+                    {% else %}
+                        Welcome {{ user.username }}! 🎓
+                    {% endif %}
+                </h3>
+                <p>
+                    {% if user.preferred_language == 'sw' %}
+                        Tayari kujifunza leo? Chagua somo hapa chini kuanza safari yako ya kujifunza!
+                    {% else %}
+                        Ready to learn today? Choose a lesson below to start your learning journey!
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lessons Section -->
+    <div class="row">
+        <div class="col-12">
+            <h4>
+                {% if user.preferred_language == 'sw' %}
+                    Masomo yako - {{ user.grade_level }}
+                {% else %}
+                    Your Lessons - {{ user.grade_level }}
+                {% endif %}
+            </h4>
+            
+            {% if lessons %}
+                <div class="row">
+                    {% for lesson in lessons %}
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    {% if user.preferred_language == 'sw' and lesson.title_sw %}
+                                        {{ lesson.title_sw }}
+                                    {% else %}
+                                        {{ lesson.title }}
+                                    {% endif %}
+                                </h5>
+                                <p class="card-text">
+                                    <small class="text-muted">{{ lesson.cbc_strand }}</small><br>
+                                    <small class="text-muted">{{ lesson.estimated_duration }} minutes</small>
+                                </p>
+                                <a href="{{ url_for('lesson', lesson_id=lesson.id) }}" class="btn btn-primary">
+                                    {% if user.preferred_language == 'sw' %}
+                                        Anza Somo
+                                    {% else %}
+                                        Start Lesson
+                                    {% endif %}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    {% if user.preferred_language == 'sw' %}
+                        Hakuna masomo yaliyopatikana kwa darasa lako. Wasiliana na mwalimu wako.
+                    {% else %}
+                        No lessons available for your grade level. Contact your teacher.
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Progress Section -->
+    {% if progress_dict %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <h4>
+                {% if user.preferred_language == 'sw' %}
+                    Maendeleo Yako
+                {% else %}
+                    Your Progress
+                {% endif %}
+            </h4>
+            <div class="alert alert-info">
+                {% if user.preferred_language == 'sw' %}
+                    Umekamilisha masomo {{ progress_dict|length }}
+                {% else %}
+                    You have completed {{ progress_dict|length }} lessons
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -107,6 +107,20 @@ def dashboard():
     # Get lessons for user's grade level
     lessons = get_lessons_by_grade(user.grade_level)
     
+    # Convert lessons to JSON-serializable format
+    lessons_json = []
+    for lesson in lessons:
+        lessons_json.append({
+            'id': lesson.id,
+            'title': lesson.title,
+            'title_sw': lesson.title_sw,
+            'cbc_strand': lesson.cbc_strand,
+            'grade_level': lesson.grade_level,
+            'lesson_type': lesson.lesson_type,
+            'difficulty_level': lesson.difficulty_level,
+            'estimated_duration': lesson.estimated_duration
+        })
+    
     # Get user's progress
     progress_records = Progress.query.filter_by(user_id=user.id).all()
     progress_dict = {p.lesson_id: p for p in progress_records}
@@ -118,7 +132,7 @@ def dashboard():
         .filter(Progress.user_id == user.id)\
         .group_by(CBCStrand.name).all()
     
-    return render_template('dashboard.html', 
+    return render_template('dashboard_simple.html', 
                          user=user, 
                          lessons=lessons, 
                          progress_dict=progress_dict,

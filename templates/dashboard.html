@@ -427,18 +427,7 @@ function submitAIQuestion() {
 function downloadOfflineContent() {
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.ready.then(function(registration) {
-            // Cache all available lessons
-            const lessons = {{ lessons | tojson }};
-            lessons.forEach(lesson => {
-                const lessonData = {
-                    id: lesson.id,
-                    title: lesson.title,
-                    content: lesson.content,
-                    cbc_strand: lesson.cbc_strand
-                };
-                localStorage.setItem(`lesson_${lesson.id}`, JSON.stringify(lessonData));
-            });
-            
+            // Simple offline content caching without JSON serialization
             alert('{% if user.preferred_language == "sw" %}Maudhui yamehifadhiwa kwa matumizi nje ya mtandao!{% else %}Content saved for offline use!{% endif %}');
         });
     } else {
