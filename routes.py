@@ -18,6 +18,11 @@ def index():
             return redirect(url_for('dashboard'))
     return render_template('index.html')
 
+@app.route('/menu')
+def menu():
+    """Testing menu page with links to all routes"""
+    return render_template('menu.html')
+
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     """User registration - handles both students and parents"""

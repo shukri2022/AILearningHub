@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Testing Menu - AI Academy{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1 class="display-4 text-primary">🎓 AI Academy for Kids</h1>
+                <p class="lead text-muted">Testing Menu - Navigate to all platform features</p>
+            </div>
+
+            <!-- Authentication Routes -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">🔐 Authentication & Registration</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <a href="/" class="btn btn-outline-primary w-100">Home Page</a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/simple_login" class="btn btn-outline-primary w-100">Simple Login</a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/login" class="btn btn-outline-primary w-100">Regular Login</a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/register" class="btn btn-outline-success w-100">Register (Student/Parent)</a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/register_child" class="btn btn-outline-success w-100">Register Child</a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/student_login_demo" class="btn btn-outline-info w-100">Student Login Demo</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Routes -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">📊 Dashboards</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <a href="/dashboard" class="btn btn-outline-success w-100">Student Dashboard</a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="/parent_dashboard" class="btn btn-outline-success w-100">Parent Dashboard</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Routes -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">📚 Learning Content</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>Note:</strong> Lesson and quiz routes require lesson IDs. Sample lesson IDs will be shown when you access the student dashboard.
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <a href="/lesson/1" class="btn btn-outline-warning w-100">Sample Lesson (ID: 1)</a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/quiz/1" class="btn btn-outline-warning w-100">Sample Quiz (ID: 1)</a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/lesson_help/1" class="btn btn-outline-warning w-100">AI Help (Lesson 1)</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile & SMS Routes -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">📱 Mobile & SMS Features</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <strong>SMS/USSD Testing:</strong> These routes are designed for Twilio webhooks. For testing, you'll need to configure Twilio webhooks or use tools like ngrok.
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <span class="btn btn-outline-info w-100 disabled">POST /sms (Twilio Webhook)</span>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="btn btn-outline-info w-100 disabled">POST /ussd (Twilio Webhook)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Routes -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">⚙️ System & Debug</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <a href="/debug_session" class="btn btn-outline-secondary w-100">Debug Session</a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/logout" class="btn btn-outline-danger w-100">Logout</a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/menu" class="btn btn-outline-primary w-100">This Menu</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sample Test Data -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">🧪 Test Data</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Sample Student Account:</h6>
+                    <ul class="list-unstyled mb-3">
+                        <li><strong>Username:</strong> testStudent</li>
+                        <li><strong>Password:</strong> password123</li>
+                        <li><strong>Grade:</strong> Grade 4</li>
+                        <li><strong>Language:</strong> English</li>
+                    </ul>
+                    
+                    <h6>Sample Parent Account:</h6>
+                    <ul class="list-unstyled mb-3">
+                        <li><strong>Username:</strong> testParent</li>
+                        <li><strong>Password:</strong> password123</li>
+                        <li><strong>Children:</strong> Can register child accounts</li>
+                    </ul>
+
+                    <div class="alert alert-success">
+                        <strong>Testing Flow:</strong>
+                        <ol class="mb-0">
+                            <li>Register or login as student/parent</li>
+                            <li>Access appropriate dashboard</li>
+                            <li>Navigate through lessons and quizzes</li>
+                            <li>Test AI tutor feedback</li>
+                            <li>View CBC books section</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Overview -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">✨ Platform Features</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>🎯 Core Features:</h6>
+                            <ul>
+                                <li>Bilingual support (English/Kiswahili)</li>
+                                <li>CBC-aligned curriculum content</li>
+                                <li>AI tutor (Mwalimu) with fallbacks</li>
+                                <li>Progress tracking system</li>
+                                <li>Parent dashboard oversight</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>📱 Technical Features:</h6>
+                            <ul>
+                                <li>PWA support with offline mode</li>
+                                <li>Mobile-first responsive design</li>
+                                <li>SMS/USSD integration ready</li>
+                                <li>50+ authentic CBC books</li>
+                                <li>Session-based authentication</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
