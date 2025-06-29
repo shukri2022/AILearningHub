@@ -78,11 +78,11 @@ def register():
         db.session.commit()
         
         session['user_id'] = user.id
-        flash('Registration successful!')
-        
         if is_parent:
+            flash('Parent registration successful! Welcome to AI Academy!')
             return redirect(url_for('parent_dashboard'))
         else:
+            flash('Student registration successful! Welcome to AI Academy!')
             return redirect(url_for('dashboard'))
     
     return render_template('index.html')

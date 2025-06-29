@@ -175,6 +175,27 @@ function setupFormValidations() {
                 alert('Please enter both username and password');
                 return false;
             }
+            
+            // Show loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+            }
+        });
+    }
+    
+    // Highlight login tab when registration is successful
+    const registerForm = document.querySelector('form[action*="register"]');
+    if (registerForm) {
+        registerForm.addEventListener('submit', function(event) {
+            // After successful registration, highlight login tab
+            setTimeout(() => {
+                const loginTab = document.getElementById('login-tab');
+                if (loginTab) {
+                    loginTab.style.animation = 'pulse 2s infinite';
+                }
+            }, 2000);
         });
     }
     
