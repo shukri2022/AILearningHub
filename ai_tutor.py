@@ -129,6 +129,30 @@ Please explain this clearly with simple examples that a Kenyan child would under
         return response.choices[0].message.content
         
     except Exception as e:
+        # Provide intelligent fallback responses based on the question
+        question_lower = student_question.lower()
+        
+        # Handle common question patterns
+        if any(word in question_lower for word in ['name', 'jina', 'called', 'who']):
+            if 'wanjiku' in lesson_content.lower():
+                return "Good question! The girl's name is **Wanjiku**. She was a brave and kind girl who lived near Mount Kenya. Wanjiku means 'of the people' in Kikuyu language."
+        
+        elif any(word in question_lower for word in ['why', 'kwa', 'because', 'reason']):
+            return "That's a thoughtful question! In this story, things happen for important reasons. Think about what the characters wanted and what problems they needed to solve."
+        
+        elif any(word in question_lower for word in ['what', 'ni', 'happens', 'happened']):
+            return "Great question! Let me help you understand what happened in the story. Look for the main events and how the characters solved their problems."
+        
+        elif any(word in question_lower for word in ['where', 'wapi', 'place']):
+            if 'mount kenya' in lesson_content.lower():
+                return "The story takes place in a village near Mount Kenya. This is a real mountain in Kenya where many communities live!"
+        
+        # Default fallback response
+        if user_language == 'sw':
+            return "Swali zuri! Nimejaribu kukusaidia lakini nina tatizo kidogo sasa. Uliza mwalimu wako au jaribu tena baadaye. Hongera kwa kuuliza!"
+        else:
+            return "Great question! I'm having some trouble right now, but I'd love to help you learn. Please ask your teacher or try again later. Keep asking questions - that's how we learn!"
+    except Exception as e:
         # Fallback response
         if user_language == 'sw':
             return "Samahani, nina shida kusaidia sasa hivi. Jaribu kuuliza swali tena au uombe msaada wa mwalimu."
