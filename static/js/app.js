@@ -655,14 +655,233 @@ function getCachedLessons() {
     const lessons = [];
     for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key.startsWith(APP_CONFIG.offlineStoragePrefix + 'lesson_')) {
-            const lesson = getFromStorage(key.replace(APP_CONFIG.offlineStoragePrefix, ''));
-            if (lesson) {
-                lessons.push(lesson);
+        if (key.startsWith('ai_academy_lesson_')) {
+            try {
+                const lesson = JSON.parse(localStorage.getItem(key));
+                if (lesson) {
+                    lessons.push(lesson);
+                }
+            } catch (e) {
+                console.error('Failed to parse cached lesson:', key);
             }
         }
     }
     return lessons;
+}
+
+/**
+ * Cache lesson for offline access
+ */
+async function cacheLessonForOffline(lessonId, lessonData) {
+    try {
+        const cacheData = {
+            id: lessonId,
+            title: lessonData.title || 'Lesson',
+            content: lessonData.content || '',
+            cbc_strand: lessonData.cbc_strand || 'CBC Content',
+            grade_level: lessonData.grade_level || '',
+            difficulty_level: lessonData.difficulty_level || 1,
+            estimated_duration: lessonData.estimated_duration || 10,
+            cachedAt: Date.now(),
+            lastAccessed: Date.now()
+        };
+        
+        const storageKey = `ai_academy_lesson_${lessonId}`;
+        localStorage.setItem(storageKey, JSON.stringify(cacheData));
+        
+        console.log(`Lesson ${lessonId} cached successfully`);
+        showOfflineIndicator('Lesson cached for offline access!', 'success');
+        
+    } catch (error) {
+        console.error('Failed to cache lesson:', error);
+        showOfflineIndicator('Failed to cache lesson', 'error');
+    }
+}
+
+/**
+ * Sync offline progress when back online
+ */
+async function syncOfflineProgress() {
+    if (!navigator.onLine) {
+        return false;
+    }
+    
+    try {
+        const pendingSync = getFromStorage('pending_sync') || [];
+        
+        if (pendingSync.length === 0) {
+            return true;
+        }
+        
+        showOfflineIndicator('Syncing offline progress...', 'info');
+        
+        for (const syncItem of pendingSync) {
+            try {
+                const response = await fetch(syncItem.url, {
+                    method: syncItem.method || 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams(syncItem.data)
+                });
+                
+                if (response.ok) {
+                    console.log('Synced offline item:', syncItem.id);
+                } else {
+                    throw new Error('Sync failed');
+                }
+            } catch (error) {
+                console.error('Failed to sync item:', syncItem.id, error);
+                continue;
+            }
+        }
+        
+        saveToStorage('pending_sync', []);
+        showOfflineIndicator('Offline progress synced successfully!', 'success');
+        
+        return true;
+    } catch (error) {
+        console.error('Failed to sync offline progress:', error);
+        showOfflineIndicator('Failed to sync offline progress', 'error');
+        return false;
+    }
+}
+
+/**
+ * Handle offline quiz submission
+ */
+function handleOfflineQuizSubmission(quizData) {
+    try {
+        const pendingSync = getFromStorage('pending_sync') || [];
+        
+        const syncItem = {
+            id: `quiz_${Date.now()}`,
+            type: 'quiz_submission',
+            url: '/submit_quiz',
+            method: 'POST',
+            data: quizData,
+            timestamp: Date.now()
+        };
+        
+        pendingSync.push(syncItem);
+        saveToStorage('pending_sync', pendingSync);
+        
+        showOfflineIndicator('Quiz answers saved. Will sync when online.', 'info');
+        displayOfflineQuizFeedback(quizData);
+        
+    } catch (error) {
+        console.error('Failed to handle offline quiz submission:', error);
+        showOfflineIndicator('Failed to save quiz answers', 'error');
+    }
+}
+
+/**
+ * Display offline quiz feedback
+ */
+function displayOfflineQuizFeedback(quizData) {
+    const feedbackContainer = document.getElementById('quiz-feedback');
+    if (!feedbackContainer) return;
+    
+    const offlineFeedback = `
+        <div class="alert alert-warning">
+            <h5>📱 Offline Mode</h5>
+            <p>Your answers have been saved and will be submitted when you're back online.</p>
+            <p>Basic feedback:</p>
+            <ul>
+                <li>Great job completing the quiz!</li>
+                <li>Keep practicing to improve your skills</li>
+                <li>Connect to the internet for AI tutor feedback</li>
+            </ul>
+            <div class="mt-3">
+                <button onclick="window.location.href='/dashboard'" class="btn btn-primary">
+                    Return to Dashboard
+                </button>
+            </div>
+        </div>
+    `;
+    
+    feedbackContainer.innerHTML = offlineFeedback;
+}
+
+/**
+ * Show cached lessons modal
+ */
+function showCachedLessons() {
+    const cachedLessons = getCachedLessons();
+    
+    const modalContent = `
+        <div class="modal fade" id="cachedLessonsModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">📱 Cached Lessons</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        ${cachedLessons.length > 0 ? 
+                            cachedLessons.map(lesson => `
+                                <div class="card mb-2">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-title">${lesson.title}</h6>
+                                        <p class="card-text small text-muted">
+                                            ${lesson.cbc_strand} • Grade ${lesson.grade_level || 'N/A'}
+                                        </p>
+                                        <p class="small">
+                                            Cached: ${formatDate(lesson.cachedAt)}
+                                        </p>
+                                        <button onclick="clearLessonCache('${lesson.id}')" 
+                                                class="btn btn-sm btn-outline-danger">
+                                            Remove Cache
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('') : 
+                            '<p>No lessons cached yet.</p>'
+                        }
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    const existingModal = document.getElementById('cachedLessonsModal');
+    if (existingModal) {
+        existingModal.remove();
+    }
+    
+    document.body.insertAdjacentHTML('beforeend', modalContent);
+    
+    const modal = new bootstrap.Modal(document.getElementById('cachedLessonsModal'));
+    modal.show();
+}
+
+/**
+ * Clear specific lesson cache
+ */
+function clearLessonCache(lessonId) {
+    try {
+        const storageKey = `ai_academy_lesson_${lessonId}`;
+        localStorage.removeItem(storageKey);
+        
+        showOfflineIndicator('Lesson cache cleared', 'success');
+        
+        setTimeout(() => {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('cachedLessonsModal'));
+            if (modal) {
+                modal.hide();
+                setTimeout(() => showCachedLessons(), 300);
+            }
+        }, 1000);
+        
+    } catch (error) {
+        console.error('Failed to clear lesson cache:', error);
+        showOfflineIndicator('Failed to clear cache', 'error');
+    }
 }
 
 /**

@@ -26,6 +26,55 @@
         </div>
     </div>
 
+    <!-- Offline Status Section -->
+    <div class="row mb-4" id="offline-status-section" style="display: none;">
+        <div class="col-12">
+            <div class="alert alert-info border-0 shadow-sm">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="mb-2">
+                            {% if user.preferred_language == 'sw' %}
+                                📱 Hali ya Bila Mtandao
+                            {% else %}
+                                📱 Offline Status
+                            {% endif %}
+                        </h6>
+                        <div id="offline-lessons-count">
+                            {% if user.preferred_language == 'sw' %}
+                                Masomo yamehifadhiwa kwa matumizi bila mtandao
+                            {% else %}
+                                Lessons cached for offline use
+                            {% endif %}
+                        </div>
+                        <div id="sync-status" class="small text-muted mt-1">
+                            {% if user.preferred_language == 'sw' %}
+                                Hali ya kusawazisha: Tayari
+                            {% else %}
+                                Sync status: Ready
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div>
+                        <button onclick="showCachedLessons()" class="btn btn-outline-primary btn-sm me-2">
+                            {% if user.preferred_language == 'sw' %}
+                                Angalia Masomo
+                            {% else %}
+                                View Lessons
+                            {% endif %}
+                        </button>
+                        <button onclick="syncOfflineProgress()" class="btn btn-outline-success btn-sm" id="sync-btn">
+                            {% if user.preferred_language == 'sw' %}
+                                Sawazisha
+                            {% else %}
+                                Sync
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Lessons Section -->
     <div class="row">
         <div class="col-12">
@@ -170,4 +219,118 @@
     </div>
     {% endif %}
 </div>
+
+<script>
+// Initialize offline lesson caching on dashboard load
+document.addEventListener('DOMContentLoaded', function() {
+    initializeOfflineDashboard();
+    
+    // Auto-cache current lesson when viewing
+    const lessonButtons = document.querySelectorAll('.lesson-card a, .lesson-item a');
+    lessonButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            const lessonId = this.href.split('/lesson/')[1];
+            if (lessonId && navigator.onLine) {
+                // Cache lesson data for offline access
+                const lessonCard = this.closest('.card, .lesson-item');
+                if (lessonCard) {
+                    const lessonData = extractLessonDataFromCard(lessonCard);
+                    cacheLessonForOffline(lessonId, lessonData);
+                }
+            }
+        });
+    });
+    
+    // Auto-sync when coming back online
+    window.addEventListener('online', function() {
+        syncOfflineProgress();
+        updateOfflineStatus();
+    });
+    
+    // Update offline status periodically
+    setInterval(updateOfflineStatus, 30000); // Every 30 seconds
+});
+
+function initializeOfflineDashboard() {
+    updateOfflineStatus();
+    
+    // Show offline section if we have cached lessons or are offline
+    const cachedLessons = getCachedLessons();
+    if (cachedLessons.length > 0 || !navigator.onLine) {
+        document.getElementById('offline-status-section').style.display = 'block';
+    }
+}
+
+function updateOfflineStatus() {
+    const cachedLessons = getCachedLessons();
+    const countElement = document.getElementById('offline-lessons-count');
+    const syncElement = document.getElementById('sync-status');
+    const syncBtn = document.getElementById('sync-btn');
+    
+    if (countElement) {
+        const userLang = '{{ user.preferred_language }}';
+        if (userLang === 'sw') {
+            countElement.textContent = `Masomo ${cachedLessons.length} yamehifadhiwa kwa matumizi bila mtandao`;
+        } else {
+            countElement.textContent = `${cachedLessons.length} lessons cached for offline use`;
+        }
+    }
+    
+    if (syncElement && syncBtn) {
+        const pendingSync = getFromStorage('pending_sync') || [];
+        const userLang = '{{ user.preferred_language }}';
+        
+        if (!navigator.onLine) {
+            if (userLang === 'sw') {
+                syncElement.textContent = 'Hali ya kusawazisha: Bila mtandao';
+            } else {
+                syncElement.textContent = 'Sync status: Offline';
+            }
+            syncBtn.disabled = true;
+        } else if (pendingSync.length > 0) {
+            if (userLang === 'sw') {
+                syncElement.textContent = `Hali ya kusawazisha: ${pendingSync.length} vitu vinasubiri kusawazishwa`;
+            } else {
+                syncElement.textContent = `Sync status: ${pendingSync.length} items pending`;
+            }
+            syncBtn.disabled = false;
+            syncBtn.classList.add('btn-warning');
+            syncBtn.classList.remove('btn-outline-success');
+        } else {
+            if (userLang === 'sw') {
+                syncElement.textContent = 'Hali ya kusawazisha: Tayari';
+            } else {
+                syncElement.textContent = 'Sync status: Up to date';
+            }
+            syncBtn.disabled = false;
+            syncBtn.classList.remove('btn-warning');
+            syncBtn.classList.add('btn-outline-success');
+        }
+    }
+    
+    // Show/hide offline section
+    const offlineSection = document.getElementById('offline-status-section');
+    if (offlineSection) {
+        if (cachedLessons.length > 0 || !navigator.onLine) {
+            offlineSection.style.display = 'block';
+        } else {
+            offlineSection.style.display = 'none';
+        }
+    }
+}
+
+function extractLessonDataFromCard(card) {
+    const title = card.querySelector('.card-title, h5, h6')?.textContent?.trim() || 'Lesson';
+    const strand = card.querySelector('.badge, .cbc-strand')?.textContent?.trim() || 'CBC Content';
+    const grade = '{{ user.grade_level }}';
+    
+    return {
+        title: title,
+        cbc_strand: strand,
+        grade_level: grade,
+        difficulty_level: 1,
+        estimated_duration: 10
+    };
+}
+</script>
 {% endblock %}

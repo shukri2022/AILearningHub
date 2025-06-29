@@ -1,8 +1,10 @@
 // AI Academy for Kids - Service Worker
 // Handles offline functionality, caching, and background sync
 
-const CACHE_NAME = 'ai-academy-v1';
-const DYNAMIC_CACHE = 'ai-academy-dynamic-v1';
+const CACHE_NAME = 'ai-academy-v2';
+const DYNAMIC_CACHE = 'ai-academy-dynamic-v2';
+const LESSONS_CACHE = 'ai-academy-lessons-v2';
+const OFFLINE_CACHE = 'ai-academy-offline-v2';
 
 // Files to cache immediately (App Shell)
 const STATIC_FILES = [
@@ -29,6 +31,18 @@ const CACHE_FIRST_ROUTES = [
     'https://cdn.jsdelivr.net',
     'https://cdnjs.cloudflare.com'
 ];
+
+// Lesson routes for offline caching
+const LESSON_ROUTES = [
+    '/dashboard',
+    '/lesson/',
+    '/quiz/',
+    '/lesson_help/'
+];
+
+// Max number of lessons to cache per user
+const MAX_CACHED_LESSONS = 20;
+const MAX_CACHE_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
 
 /**
  * Service Worker Install Event
@@ -98,6 +112,8 @@ self.addEventListener('fetch', function(event) {
         event.respondWith(networkFirstStrategy(request));
     } else if (shouldUseCacheFirst(request.url)) {
         event.respondWith(cacheFirstStrategy(request));
+    } else if (isLessonRoute(request.url)) {
+        event.respondWith(lessonCachingStrategy(request));
     } else {
         event.respondWith(staleWhileRevalidateStrategy(request));
     }
@@ -250,6 +266,212 @@ function shouldUseNetworkFirst(url) {
  */
 function shouldUseCacheFirst(url) {
     return CACHE_FIRST_ROUTES.some(route => url.includes(route));
+}
+
+/**
+ * Check if URL is a lesson route
+ */
+function isLessonRoute(url) {
+    return LESSON_ROUTES.some(route => url.includes(route));
+}
+
+/**
+ * Lesson Caching Strategy
+ * Cache lessons for offline access with intelligent management
+ */
+async function lessonCachingStrategy(request) {
+    const cachedResponse = await caches.match(request);
+    
+    try {
+        // Try network first for fresh content
+        const networkResponse = await fetch(request);
+        
+        if (networkResponse.ok) {
+            // Cache the lesson content
+            const cache = await caches.open(LESSONS_CACHE);
+            cache.put(request, networkResponse.clone());
+            
+            // Store lesson metadata for offline access
+            await storeLessonMetadata(request.url, networkResponse.clone());
+            
+            // Clean up old cached lessons
+            await manageLessonCache();
+            
+            return networkResponse;
+        }
+        
+        throw new Error('Network response not ok');
+    } catch (error) {
+        console.log('Service Worker: Network failed for lesson, using cache', request.url);
+        
+        if (cachedResponse) {
+            return cachedResponse;
+        }
+        
+        // Return offline page for lessons
+        return await getOfflineLessonPage(request.url);
+    }
+}
+
+/**
+ * Store lesson metadata for offline access
+ */
+async function storeLessonMetadata(url, response) {
+    try {
+        const responseText = await response.text();
+        
+        // Extract lesson data from HTML or JSON response
+        let lessonData = {
+            url: url,
+            cachedAt: Date.now(),
+            title: 'Lesson',
+            cbc_strand: 'CBC Content'
+        };
+        
+        // Try to extract lesson title from HTML
+        const titleMatch = responseText.match(/<title>(.*?)<\/title>/i);
+        if (titleMatch) {
+            lessonData.title = titleMatch[1].replace(' - AI Academy', '');
+        }
+        
+        // Try to extract CBC strand from content
+        const strandMatch = responseText.match(/cbc_strand['":][\s]*['"]([^'"]+)['"]/i);
+        if (strandMatch) {
+            lessonData.cbc_strand = strandMatch[1];
+        }
+        
+        // Store in IndexedDB or localStorage
+        const lessonId = url.split('/').pop() || Date.now().toString();
+        const storageKey = `ai_academy_lesson_${lessonId}`;
+        
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(lessonData));
+        } catch (e) {
+            console.log('Service Worker: Failed to store lesson metadata', e);
+        }
+        
+    } catch (error) {
+        console.log('Service Worker: Failed to process lesson metadata', error);
+    }
+}
+
+/**
+ * Manage lesson cache size and cleanup old entries
+ */
+async function manageLessonCache() {
+    try {
+        const cache = await caches.open(LESSONS_CACHE);
+        const cachedRequests = await cache.keys();
+        
+        // If we have too many cached lessons, remove oldest ones
+        if (cachedRequests.length > MAX_CACHED_LESSONS) {
+            const sortedRequests = cachedRequests.sort((a, b) => {
+                // Sort by URL to get consistent ordering
+                return a.url.localeCompare(b.url);
+            });
+            
+            // Remove oldest entries
+            const toRemove = sortedRequests.slice(0, cachedRequests.length - MAX_CACHED_LESSONS);
+            for (const request of toRemove) {
+                await cache.delete(request);
+                
+                // Also remove from localStorage
+                const lessonId = request.url.split('/').pop();
+                if (lessonId) {
+                    try {
+                        localStorage.removeItem(`ai_academy_lesson_${lessonId}`);
+                    } catch (e) {}
+                }
+            }
+        }
+        
+        // Clean up expired entries
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith('ai_academy_lesson_')) {
+                try {
+                    const lessonData = JSON.parse(localStorage.getItem(key));
+                    if (Date.now() - lessonData.cachedAt > MAX_CACHE_AGE) {
+                        localStorage.removeItem(key);
+                        // Also remove from cache
+                        const cachedResponse = await cache.match(lessonData.url);
+                        if (cachedResponse) {
+                            await cache.delete(lessonData.url);
+                        }
+                    }
+                } catch (e) {
+                    // Remove corrupted entries
+                    localStorage.removeItem(key);
+                }
+            }
+        }
+        
+    } catch (error) {
+        console.log('Service Worker: Failed to manage lesson cache', error);
+    }
+}
+
+/**
+ * Get offline lesson page
+ */
+async function getOfflineLessonPage(url) {
+    const lessonId = url.split('/').pop();
+    const storageKey = `ai_academy_lesson_${lessonId}`;
+    
+    let lessonData = null;
+    try {
+        lessonData = JSON.parse(localStorage.getItem(storageKey));
+    } catch (e) {}
+    
+    const offlineHtml = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Offline Lesson - AI Academy</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <style>
+            .offline-banner { background: #f8d7da; border: 1px solid #f5c6cb; }
+            .lesson-content { background: #f8f9fa; border-radius: 8px; }
+        </style>
+    </head>
+    <body>
+        <div class="container py-4">
+            <div class="alert alert-warning offline-banner text-center">
+                <h4>📱 Offline Mode</h4>
+                <p>You're currently offline. Limited lesson content is available.</p>
+            </div>
+            
+            <div class="lesson-content p-4 mb-4">
+                <h2>${lessonData ? lessonData.title : 'Lesson Not Available'}</h2>
+                ${lessonData ? `
+                    <div class="badge bg-primary mb-3">${lessonData.cbc_strand}</div>
+                    <p>This lesson was cached on: ${new Date(lessonData.cachedAt).toLocaleDateString()}</p>
+                    <div class="alert alert-info">
+                        <strong>Note:</strong> You're viewing a cached version of this lesson. 
+                        Connect to the internet to access the full interactive content and quizzes.
+                    </div>
+                ` : `
+                    <div class="alert alert-danger">
+                        <strong>Lesson Not Cached</strong><br>
+                        This lesson hasn't been cached for offline viewing. 
+                        Visit this lesson while connected to the internet to cache it.
+                    </div>
+                `}
+            </div>
+            
+            <div class="text-center">
+                <button onclick="window.history.back()" class="btn btn-secondary">← Go Back</button>
+                <button onclick="window.location.reload()" class="btn btn-primary">🔄 Retry Connection</button>
+            </div>
+        </div>
+    </body>
+    </html>`;
+    
+    return new Response(offlineHtml, {
+        headers: { 'Content-Type': 'text/html' }
+    });
 }
 
 /**
